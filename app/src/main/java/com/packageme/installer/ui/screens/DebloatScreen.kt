@@ -1,0 +1,168 @@
+package com.packageme.installer.ui.screens
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.packageme.installer.Debloat
+import com.packageme.installer.Installer
+import com.packageme.installer.ui.Pm
+import com.packageme.installer.ui.PmPrefs
+import com.packageme.installer.ui.pebble.PebbleBadge
+import com.packageme.installer.ui.pebble.PebbleCard
+import com.packageme.installer.ui.pebble.PebbleDim
+import com.packageme.installer.ui.pebble.PebbleEmpty
+import com.packageme.installer.ui.pebble.PebbleNavRow
+import com.packageme.installer.ui.pebble.PebblePage
+import com.packageme.installer.ui.pebble.PebblePill
+import com.packageme.installer.ui.pebble.PebbleSearchField
+import com.packageme.installer.ui.pebble.PebbleSheet
+import com.packageme.installer.ui.pebble.PebbleTone
+import com.packageme.installer.ui.pebble.PebbleTopBar
+import com.packageme.installer.ui.theme.PebbleType
+import com.packageme.installer.ui.theme.pebble
+import org.json.JSONArray
+import org.json.JSONObject
+
+private val CATEGORIES = listOf("R" to "Recommended", "A" to "Advanced", "E" to "Expert", "U" to "Unsafe")
+
+@Composable
+fun DebloatScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    var rows by remember { mutableStateOf<List<JSONObject>?>(null) }
+    var query by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf("R") }
+    var open by remember { mutableStateOf<JSONObject?>(null) }
+
+    LaunchedEffect(Unit) {
+        rows =
+            try {
+                val j = JSONObject(Debloat.json(context))
+                val arr: JSONArray = j.optJSONArray("list") ?: JSONArray()
+                (0 until arr.length()).map { arr.getJSONObject(it) }
+            } catch (t: Throwable) {
+                emptyList()
+            }
+    }
+
+    val all = rows
+    val list =
+        remember(all, query, category) {
+            (all ?: emptyList()).filter { o ->
+                val q = query.trim().lowercase()
+                (q.isEmpty() || o.optString("label").lowercase().contains(q) || o.optString("pkg").lowercase().contains(q)) &&
+                    (o.optString("r").isEmpty() || o.optString("r") == category)
+            }
+        }
+
+    PebblePage {
+        Column(Modifier.fillMaxSize()) {
+            PebbleTopBar(title = "Debloater", eyebrow = "The Universal Android Debloater list", onBack = onBack)
+            Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
+                PebbleSearchField(value = query, onValueChange = { query = it }, placeholder = "Search system apps")
+                Spacer(Modifier.height(8.dp))
+                Row {
+                    CATEGORIES.forEach { (key, label) ->
+                        PebblePill(
+                            text = label,
+                            selected = category == key,
+                            onClick = { category = key },
+                            modifier = Modifier.padding(end = 6.dp),
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            if (all == null) {
+                Text("Loading…", style = PebbleType.body, color = pebble.muted, modifier = Modifier.padding(PebbleDim.gutter))
+            } else if (list.isEmpty()) {
+                PebbleEmpty(title = "Nothing in this list", message = "Try another category or search.", icon = Icons.Rounded.DeleteSweep)
+            } else {
+                LazyColumn(
+                    Modifier.fillMaxSize(),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                        start = PebbleDim.gutter,
+                        end = PebbleDim.gutter,
+                        bottom = 40.dp,
+                    ),
+                ) {
+                    items(list, key = { it.optString("pkg") }) { o ->
+                        Column(Modifier.padding(vertical = 3.dp)) {
+                            PebbleCard(radius = PebbleDim.panel) {
+                                PebbleNavRow(
+                                    title = o.optString("label").ifEmpty { o.optString("pkg") },
+                                    subtitle = o.optString("pkg") + (if (o.optString("l").isNotEmpty()) " · " + o.optString("l") else ""),
+                                    leading = { AppIcon(o.optString("pkg"), size = 40) },
+                                    trailing = {
+                                        PebbleBadge(
+                                            text = if (o.optBoolean("on")) "On" else "Removed",
+                                            tone = if (o.optBoolean("on")) PebbleTone.Quiet else PebbleTone.Warn,
+                                        )
+                                    },
+                                    onClick = { open = o },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    open?.let { o ->
+        DebloatSheet(o) { open = null }
+    }
+}
+
+@Composable
+private fun DebloatSheet(o: JSONObject, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val pkg = o.optString("pkg")
+    val installed = o.optBoolean("on")
+    var busy by remember { mutableStateOf(false) }
+    val desc = o.optString("d")
+
+    PebbleSheet(onDismiss = onDismiss, title = o.optString("label").ifEmpty { pkg }, subtitle = pkg) {
+        Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
+            if (desc.isNotEmpty()) {
+                PebbleCard {
+                    Column(Modifier.padding(PebbleDim.cardPad)) {
+                        Text(desc, style = PebbleType.body, color = pebble.muted)
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+            }
+            PebblePrimaryButton(
+                text = if (busy) "Working…" else if (installed) "Remove for this user" else "Restore",
+                enabled = !busy,
+                onClick = {
+                    busy = true
+                    val action = if (installed) "uninstall-user" else "restore"
+                    Thread {
+                        val r = Installer.appAction(action, pkg, PmPrefs.mode, 0)
+                        busy = false
+                        Pm.toast(if (r.ok) "Done" else "Failed: ${r.msg.ifEmpty { r.code }}")
+                        onDismiss()
+                    }.start()
+                },
+            )
+        }
+    }
+}

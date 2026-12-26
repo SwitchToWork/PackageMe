@@ -69,12 +69,14 @@ Root · Shizuku · Wireless debugging · System · Android 8+
 
 ## Build
 
+PackageMe is a native Kotlin app — Jetpack Compose, Material 3, and Pebble's design system
+(OneGitSans type scale, sage palette, 28dp cards, pill controls, floating bottom bar).
+
 ```bash
-./build.sh          # PackageMe.apk
-./build.sh module   # also PackageMe-module.zip
+./gradlew :app:assembleDebug      # app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Needs JDK 17, Android build-tools 34 and platform 34. No Gradle.
+Needs JDK 17+ and Android SDK platform 37.1 with build-tools 37.
 
 ---
 

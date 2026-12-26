@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PackageMe — Pebble mockup</title>
+<style>
+@font-face { font-family: 'OneGit'; src: url('onegit_sans.ttf'); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+svg { width: 22px; height: 22px; display: block; flex: none; }
+body {
+  background: #161a14; font-family: 'OneGit', sans-serif; color: #1D2A17;
+  padding: 26px; display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start;
+}
+.phone {
+  width: 360px; min-width: 360px; flex: none; height: 800px; border-radius: 38px; overflow: hidden; position: relative;
+  background: linear-gradient(180deg, #EFF2E8 0%, #E9EDE2 55%, #E9EDE2 100%);
+  box-shadow: 0 14px 40px rgba(0,0,0,.5); display: flex; flex-direction: column;
+}
+.status { height: 26px; }
+.topbar { padding: 6px 20px 10px; display: flex; align-items: center; gap: 12px; }
+.eyebrow { font-size: 14px; font-weight: 600; color: #5C6B55; line-height: 18px; }
+.title { font-size: 32px; font-weight: 700; letter-spacing: -0.7px; line-height: 36px; }
+.roundbtn { width: 44px; height: 44px; border-radius: 50%; background: #fff; display: grid; place-items: center; margin-left: auto; flex: none; box-shadow: 0 1px 4px rgba(0,0,0,.10); color: #1D2A17; }
+.roundbtn svg { width: 20px; height: 20px; }
+.content { flex: 1; padding: 0 20px 120px; overflow: hidden; }
+.card { background: #fff; border-radius: 28px; padding: 18px; margin-bottom: 14px; }
+.card.flush { padding: 0; overflow: hidden; }
+.panel { background: #F2F5EA; border-radius: 22px; }
+.hero-title { font-size: 24px; font-weight: 700; letter-spacing: -0.4px; }
+.body { font-size: 14px; color: #5C6B55; line-height: 19px; }
+.caption { font-size: 13px; color: #5C6B55; line-height: 18px; }
+.section { font-size: 15px; font-weight: 600; color: #5C6B55; padding: 4px 4px 8px; }
+.row { display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
+.row .ico { width: 22px; height: 22px; flex: none; color: #1D2A17; }
+.row .main { flex: 1; min-width: 0; }
+.row .rt { font-size: 16px; font-weight: 600; letter-spacing: -0.1px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .rs { font-size: 14px; color: #5C6B55; line-height: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .chev { color: #5C6B55; width: 20px; height: 20px; flex: none; }
+.hair { height: 1px; background: #E2E7D8; margin-left: 18px; }
+.badge { border-radius: 50px; padding: 5px 11px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.badge.ok { background: #E3EAD6; color: #4C7A2B; }
+.badge.accent { background: #E3EAD6; color: #3F5A22; }
+.badge.warn { background: rgba(192,138,30,.16); color: #C08A1E; }
+.badge.danger { background: rgba(180,64,44,.14); color: #B4402C; }
+.badge.quiet { background: #EFF2E8; color: #5C6B55; }
+.primary { height: 60px; border-radius: 50px; background: #4C6B2F; color: #fff; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 9px; }
+.primary .ico { width: 20px; height: 20px; }
+.pill { background: #EFF2E8; border-radius: 50px; padding: 12px 18px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
+.pill.on { background: #4C6B2F; color: #fff; }
+.pill .ico { width: 16px; height: 16px; }
+.search { height: 48px; border-radius: 50px; background: #EFF2E8; display: flex; align-items: center; gap: 10px; padding: 0 16px; color: #5C6B55; font-size: 16px; font-weight: 600; }
+.search .ico { width: 20px; height: 20px; }
+.seg { border-radius: 50px; background: #E2E7D8; padding: 4px; display: flex; gap: 4px; }
+.seg span { flex: 1; text-align: center; border-radius: 50px; padding: 9px 10px; font-size: 14px; font-weight: 700; color: #5C6B55; }
+.seg span.on { background: #4C6B2F; color: #fff; }
+.appico { width: 40px; height: 40px; border-radius: 12px; background: #F2F5EA; display: grid; place-items: center; flex: none; }
+.navbar { position: absolute; left: 14px; right: 14px; bottom: 10px; background: #fff; border-radius: 28px; display: flex; padding: 10px 8px; box-shadow: 0 4px 16px rgba(0,0,0,.10); }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 600; letter-spacing: .1px; color: #5C6B55; }
+.tab .ic { padding: 5px 16px; border-radius: 50px; display: grid; place-items: center; }
+.tab .ic svg { width: 24px; height: 24px; }
+.search svg { width: 20px; height: 20px; }
+.row .ico svg { width: 22px; height: 22px; }
+.row .chev svg { width: 20px; height: 20px; }
+.pill svg { width: 16px; height: 16px; }
+.primary svg { width: 20px; height: 20px; }
+.server .sn svg { width: 20px; height: 20px; }
+.arrow svg { width: 22px; height: 22px; }
+.empty .circle svg { width: 24px; height: 24px; }
+.appico svg { width: 22px; height: 22px; }
+.tab.on { color: #3F5A22; }
+.tab.on .ic { background: #E3EAD6; }
+.bottombar { position: absolute; left: 20px; right: 20px; bottom: 96px; display: flex; flex-direction: column; gap: 10px; }
+.bottombar .two { display: flex; gap: 10px; }
+.bottombar .two .pill { flex: 1; }
+.scrim { position: absolute; inset: 0; background: rgba(20,24,16,.45); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 28px 28px 0 0; padding: 10px 0 26px; }
+.handle { width: 38px; height: 4px; border-radius: 12px; background: #E2E7D8; margin: 0 auto 12px; }
+.sheet-head { display: flex; align-items: center; padding: 0 20px 12px; gap: 12px; }
+.sheet-title { font-size: 24px; font-weight: 700; letter-spacing: -0.4px; }
+.servers { display: flex; gap: 12px; padding: 0 20px; overflow: hidden; }
+.server { width: 190px; flex: none; border-radius: 28px; padding: 16px; background: #fff; border: 1px solid #E2E7D8; }
+.server.on { background: #E3EAD6; border-color: transparent; }
+.server .sn { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.server .su { font-size: 13px; color: #5C6B55; margin-top: 6px; }
+.server .sb { margin-top: 8px; display: inline-block; }
+.arrow { width: 44px; height: 44px; border-radius: 50%; background: #EFF2E8; display: grid; place-items: center; color: #1D2A17; }
+.arrow.dim { background: #E2E7D8; color: #A9B3A1; }
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 40px 28px; }
+.empty .circle { width: 56px; height: 56px; border-radius: 50%; background: #F2F5EA; display: grid; place-items: center; color: #5C6B55; margin-bottom: 16px; }
+.empty .et { font-size: 16px; font-weight: 600; }
+.swatches { display: flex; gap: 12px; margin-top: 10px; }
+.sw { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; }
+.sw i { width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.toggle { width: 52px; height: 32px; border-radius: 50px; background: #4C6B2F; position: relative; flex: none; }
+.toggle::after { content: ''; position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #fff; top: 4px; right: 4px; }
+.toggle.off { background: #DDE2D2; }
+.toggle.off::after { right: auto; left: 4px; }
+.label { font-size: 13px; font-weight: 600; color: #5C6B55; letter-spacing: .2px; }
+.caption-note { font-size: 13px; color: #5C6B55; padding: 10px 20px 0; line-height: 18px; }
+</style>
+</head>
+<body>
+<script>
+const I = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+  chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+  settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6h-2V7.4l-7.3 7.3-1.4-1.4L16.6 6H14z"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.2-2.9 7.9-7 9-4.1-1.1-7-4.8-7-9V6z"/><polyline points="9 12 11.5 14.5 15.5 10"/></svg>',
+  apps: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>',
+  news: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l16-7v16L3 13z"/><path d="M7 12v5a3 3 0 0 0 6 0"/></svg>',
+  install: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><polyline points="7 11 12 16 17 11"/><path d="M5 21h14"/></svg>',
+  dns: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r="1"/><circle cx="7" cy="16.5" r="1"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  wifi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5 12a10 10 0 0 1 14 0"/><path d="M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg>',
+  font: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l6-16h1l6 16"/><path d="M7 14h9"/></svg>',
+  lang: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>',
+  delete: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>',
+  android: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14a7 7 0 0 1 14 0v4H5z"/><path d="M8 8L6 5M16 8l2-3"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/></svg>',
+  left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+  right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  tune: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="8" x2="20" y2="8"/><circle cx="9" cy="8" r="2"/><line x1="4" y1="16" x2="20" y2="16"/><circle cx="15" cy="16" r="2"/></svg>',
+};
+
+function topbar(eyebrow, title, right) {
+  return `<div class="status"></div><div class="topbar"><div><div class="eyebrow">${eyebrow}</div><div class="title">${title}</div></div>${right || ''}</div>`;
+}
+function nav(active) {
+  const tabs = [['Install','install'],['Apps','apps'],['History','history'],['Scan','shield'],['News','news']];
+  return `<div class="navbar">${tabs.map(([n,i]) => `<div class="tab ${n===active?'on':''}"><div class="ic">${I[i]}</div>${n}</div>`).join('')}</div>`;
+}
+function row(icon, title, sub, trailing, chev) {
+  return `<div class="row"><div class="ico">${icon}</div><div class="main"><div class="rt">${title}</div><div class="rs">${sub}</div></div>${trailing||''}${chev?`<div class="chev">${I.chev}</div>`:''}</div>`;
+}
+function appico(color, glyph) { return `<div class="appico" style="color:${color}">${glyph||I.android}</div>`; }
+
+const screens = [];
+
+/* 1 — Install */
+screens.push(`<div class="phone">
+  ${topbar('PackageMe 1.7.111','Install',`<div class="roundbtn">${I.settings}</div>`)}
+  <div class="content">
+    <div class="card"><div class="hero-title">Install apps</div>
+      <div class="body" style="margin-top:4px">Open an APK, APKS, APKM, XAPK or a ZIP of them. You can also open files from any app and choose PackageMe.</div></div>
+    <div class="card flush">
+      ${row(I.shield,'Authorizer · Root','Installs run with these rights','<span class="badge ok">Ready</span>',true)}
+      <div class="hair"></div>
+      ${row(I.delete,'Debloater','The Universal Android Debloater list','',true)}
+      <div class="hair"></div>
+      ${row(I.install,'Default installer','Package files open here','<span class="badge ok">Set</span>',true)}
+    </div>
+    <div class="section">Recent</div>
+    <div class="card flush">
+      ${row(appico('#4C6B2F'),'Notes','2.4.0 · 2h ago','<span class="badge ok">Installed</span>',false)}
+    </div>
+  </div>
+  <div class="bottombar">
+    <div class="primary">${I.folder} Choose files</div>
+    <div class="two"><div class="pill">${I.link} Install from link</div><div class="pill">${I.ext} Flash modules</div></div>
+  </div>
+  ${nav('Install')}
+</div>`);
+
+/* 2 — Apps */
+screens.push(`<div class="phone">
+  ${topbar('42 installed','Apps','')}
+  <div class="content">
+    <div class="search">${I.search} Search apps</div>
+    <div class="seg" style="margin-top:10px"><span class="on">User</span><span>System</span><span>All</span></div>
+    <div style="margin-top:10px;margin-bottom:10px"><span class="pill">${I.delete} Debloater · remove system apps safely</span></div>
+    <div class="card flush">
+      ${row(appico('#1B6EF3'),'Chrome','com.android.chrome · 122.0',`<span class="badge quiet">System</span>`,false)}
+      <div class="hair"></div>
+      ${row(appico('#4C6B2F'),'Notes','org.example.notes · 2.4.0',`<span class="badge warn">Frozen</span>`,false)}
+      <div class="hair"></div>
+      ${row(appico('#8B5CF6'),'Photos','com.google.android.apps.photos · 6.9',``,false)}
+      <div class="hair"></div>
+      ${row(appico('#EC4899'),'Music','com.spotify.music · 8.9.1',``,false)}
+    </div>
+  </div>
+  ${nav('Apps')}
+</div>`);
+
+/* 3 — Server panel */
+screens.push(`<div class="phone">
+  ${topbar('The people who helped','Hall of Fame',`<div class="roundbtn">${I.dns}</div>`)}
+  <div class="content">
+    <div class="card">${row(I.info,'SwitchToMonk','Built PackageMe and the Gitly design language it uses.','<span class="caption">@SwitchToMonk</span>',false)}</div>
+    <div class="card">${row(I.info,'WorkFluentAgency','Owned by WorkFluently — design and support.','<span class="caption">@WorkFluentAgency</span>',false)}</div>
+  </div>
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="sheet-head"><div><div class="sheet-title">Servers</div><div class="body">The Hall of Fame sync travels over one of these public brokers</div></div><div class="roundbtn">${I.x}</div></div>
+    <div class="servers">
+      <div class="server on"><div class="sn">${I.check} EMQX</div><div class="su">broker.emqx.io:8883</div><span class="badge accent sb">Selected</span></div>
+      <div class="server"><div class="sn">${I.dns} HiveMQ</div><div class="su">broker.hivemq.com:8883</div><span class="badge quiet sb">Public broker</span></div>
+      <div class="server"><div class="sn">${I.dns} Mosquitto</div><div class="su">test.mosquitto.org:8883</div><span class="badge quiet sb">Public broker</span></div>
+    </div>
+    <div style="display:flex;gap:10px;padding:14px 20px 0"><span class="pill on">${I.tune} Done</span><span class="pill">Reset order</span></div>
+    <div style="display:flex;gap:12px;padding:12px 20px 0;align-items:center">
+      <div class="arrow dim">${I.left}</div><div class="arrow">${I.right}</div>
+      <div class="caption">Customise position — move a server left or right; the order is saved.</div>
+    </div>
+    <div class="caption-note">The selected server is the one the app connects to first; the rest are fallbacks in the order you set.</div>
+  </div>
+</div>`);
+
+/* 4 — Settings */
+screens.push(`<div class="phone">
+  ${topbar('Installing · Appearance · Network · Advanced','Settings','')}
+  <div class="content">
+    <div class="section">Installing</div>
+    <div class="card flush">
+      ${row(I.shield,'Authorizer','Who installs the package','<span class="badge quiet">Root</span>',true)}
+      <div class="hair"></div>
+      ${row(I.delete,'Debloater','The Universal Android Debloater list','',true)}
+      <div class="hair"></div>
+      ${row(I.bolt,'Logs','What the installer did','',true)}
+    </div>
+    <div class="section">Appearance</div>
+    <div class="card">
+      <div class="label">Theme</div>
+      <div class="seg" style="margin-top:8px"><span>System</span><span class="on">Light</span><span>Dark</span><span>Pitch</span></div>
+      <div class="label" style="margin-top:14px">Accent</div>
+      <div class="swatches">
+        <div class="sw" style="background:#4C6B2F"><i></i></div><div class="sw" style="background:#1B6EF3"></div>
+        <div class="sw" style="background:#8B5CF6"></div><div class="sw" style="background:#12B76A"></div>
+        <div class="sw" style="background:#EC4899"></div><div class="sw" style="background:#F59E0B"></div>
+      </div>
+    </div>
+    <div class="card flush">
+      ${row(I.font,'Font','OneGit Sans','',true)}
+      <div class="hair"></div>
+      ${row(I.lang,'Language','Device language','',true)}
+    </div>
+  </div>
+  ${nav('Install')}
+</div>`);
+
+/* 5 — Scan */
+screens.push(`<div class="phone">
+  ${topbar('Hashes every file inside the package','Scan','')}
+  <div class="content">
+    <div class="search">${I.search} Search an app to scan</div>
+    <div class="caption" style="margin-top:8px">Offline hashing needs no key and no network. Add a VirusTotal key in Settings for the online report.</div>
+    <div class="empty">
+      <div class="circle">${I.shield}</div>
+      <div class="et">Scan an app</div>
+      <div class="body" style="margin-top:6px">Type a name above to hash the APK and every file inside it.</div>
+    </div>
+  </div>
+  ${nav('Scan')}
+</div>`);
+
+/* 6 — History */
+screens.push(`<div class="phone">
+  ${topbar('Everything the installer did','History','')}
+  <div class="content">
+    <span class="pill">Clear history</span>
+    <div style="height:8px"></div>
+    <div class="card flush">
+      ${row(appico('#4C6B2F'),'Notes','2.4.0 · 2h ago','<span class="badge ok">Installed</span>',false)}
+      <div class="hair"></div>
+      ${row(appico('#B4402C'),'Maps Lite','1.1.2 · 1d ago','<span class="badge warn">Failed</span>',false)}
+      <div class="hair"></div>
+      ${row(appico('#1B6EF3'),'Chrome','122.0 · 3d ago','<span class="badge ok">Installed</span>',false)}
+    </div>
+  </div>
+  ${nav('History')}
+</div>`);
+
+document.write(screens.join(''));
+</script>
+</body>
+</html>

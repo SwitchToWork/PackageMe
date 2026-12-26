@@ -1,0 +1,129 @@
+package com.packageme.installer.ui
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.packageme.installer.ui.theme.AppFont
+
+/**
+ * The app's own settings, held in one place.
+ *
+ * The web UI kept these in the WebView's localStorage; the native app keeps them
+ * in SharedPreferences and mirrors them into Compose state so a change repaints
+ * the whole tree at once. Engine-owned keys (the VirusTotal key, the ADB
+ * credentials) stay where the engine already reads them.
+ */
+object PmPrefs {
+    private const val FILE = "pm_ui"
+    private lateinit var sp: SharedPreferences
+
+    /** System, Light, Dark or Pitch black. */
+    var theme by mutableStateOf("system")
+        private set
+
+    /** "#RRGGBB", or "" for Pebble's own sage. */
+    var accent by mutableStateOf("")
+        private set
+
+    var font by mutableStateOf(AppFont.ONEGIT)
+        private set
+
+    var lang by mutableStateOf("auto")
+        private set
+
+    /** root, shizuku, adb or system — who installs the package. */
+    var mode by mutableStateOf("root")
+        private set
+
+    /** true when the engine may use the network (link installs, VirusTotal, the debloat list). */
+    var netAllowed by mutableStateOf(true)
+        private set
+
+    /** The servers in the order the user put them in the panel. */
+    var serverOrder by mutableStateOf(SyncServers.all.map { it.id })
+        private set
+
+    /** The server the sync uses right now. */
+    var serverSelected by mutableStateOf(SyncServers.all.first().id)
+        private set
+
+    fun init(context: Context) {
+        sp = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        theme = sp.getString("theme", "system") ?: "system"
+        accent = sp.getString("accent", "") ?: ""
+        font = AppFont.fromStorage(sp.getString("font", AppFont.ONEGIT.storageId))
+        lang = sp.getString("lang", "auto") ?: "auto"
+        mode = sp.getString("mode", "root") ?: "root"
+        netAllowed = sp.getBoolean("net", true)
+        val saved = sp.getString("serverOrder", null)
+        if (saved != null) {
+            val ids = saved.split(",").filter { it.isNotEmpty() }
+            val known = SyncServers.all.map { it.id }
+            // keep the saved order, then any server the saved list did not know about
+            serverOrder = ids.filter { it in known }.distinct() + known.filter { it !in ids }
+        }
+        serverSelected = sp.getString("serverSelected", SyncServers.all.first().id) ?: SyncServers.all.first().id
+    }
+
+    fun setServerSelected(id: String) {
+        serverSelected = id
+        sp.edit().putString("serverSelected", id).apply()
+    }
+
+    /** Moves a server one place left (delta -1) or right (delta +1) in the panel. */
+    fun moveServer(id: String, delta: Int) {
+        val list = serverOrder.toMutableList()
+        val i = list.indexOf(id)
+        val j = i + delta
+        if (i < 0 || j < 0 || j >= list.size) return
+        val t = list[i]
+        list[i] = list[j]
+        list[j] = t
+        serverOrder = list
+        sp.edit().putString("serverOrder", list.joinToString(",")).apply()
+    }
+
+    fun resetServerOrder() {
+        serverOrder = SyncServers.all.map { it.id }
+        sp.edit().remove("serverOrder").apply()
+    }
+
+    fun setTheme(v: String) {
+        theme = v
+        sp.edit().putString("theme", v).apply()
+    }
+
+    fun setAccent(v: String) {
+        accent = v
+        sp.edit().putString("accent", v).apply()
+    }
+
+    fun setFont(v: AppFont) {
+        font = v
+        sp.edit().putString("font", v.storageId).apply()
+    }
+
+    fun setLang(v: String) {
+        lang = v
+        sp.edit().putString("lang", v).apply()
+    }
+
+    fun setMode(v: String) {
+        mode = v
+        sp.edit().putString("mode", v).apply()
+    }
+
+    fun setNetAllowed(v: Boolean) {
+        netAllowed = v
+        sp.edit().putBoolean("net", v).apply()
+    }
+
+    /** True when the device is in night mode — used for the "system" theme. */
+    fun isNight(context: Context): Boolean {
+        val night = context.resources.configuration.uiMode and
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK
+        return night == android.content.res.Configuration.UI_MODE_NIGHT_YES
+    }
+}
