@@ -41,9 +41,9 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      # The app compiles against Android 37.1 (compileSdk) with build-tools 37.
+      # The app compiles against Android 37.2 (compileSdk) with build-tools 37.
       - name: Install Android platform and build-tools
-        run: sdkmanager "platforms;android-37.1" "build-tools;37.0.0"
+        run: sdkmanager "platforms;android-37.2" "build-tools;37.0.0"
 
       - name: Make gradlew executable
         run: chmod +x gradlew

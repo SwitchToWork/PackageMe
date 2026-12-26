@@ -90,7 +90,7 @@ fun AuthorizerScreen(onBack: () -> Unit) {
                                     tone = if (on) PebbleTone.Accent else if (ready) PebbleTone.Ok else PebbleTone.Quiet,
                                 )
                             },
-                            onClick = { PmPrefs.setMode(m.id) },
+                            onClick = { PmPrefs.updateMode(m.id) },
                         )
                         if (i < MODES.lastIndex) PebbleDivider(startInset = PebbleDim.cardPad)
                     }

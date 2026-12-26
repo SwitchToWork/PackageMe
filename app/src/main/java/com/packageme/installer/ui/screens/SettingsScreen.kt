@@ -122,7 +122,7 @@ fun SettingsScreen(
                         PebbleSegmented(
                             options = themes.map { it.second },
                             selected = themes.indexOfFirst { it.first == PmPrefs.theme }.coerceAtLeast(0),
-                            onSelect = { PmPrefs.setTheme(themes[it].first) },
+                            onSelect = { PmPrefs.updateTheme(themes[it].first) },
                         )
                     }
                     PebbleDivider(startInset = PebbleDim.cardPad)
@@ -138,7 +138,7 @@ fun SettingsScreen(
                                         .size(38.dp)
                                         .clip(CircleShape)
                                         .background(c)
-                                        .clickable { PmPrefs.setAccent(hex) },
+                                        .clickable { PmPrefs.updateAccent(hex) },
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     if (on) {
@@ -174,7 +174,7 @@ fun SettingsScreen(
                         title = "Allow network access",
                         subtitle = "Needed to install from a link",
                         checked = PmPrefs.netAllowed,
-                        onCheckedChange = { PmPrefs.setNetAllowed(it) },
+                        onCheckedChange = { PmPrefs.updateNetAllowed(it) },
                     )
                     PebbleDivider(startInset = PebbleDim.cardPad)
                     PebbleNavRow(
@@ -215,9 +215,9 @@ fun SettingsScreen(
                                 title = f.label,
                                 subtitle = if (f == AppFont.ONEGIT) "Pebble's own face — the default" else null,
                                 icon = Icons.Rounded.ColorLens,
-                                trailing = if (PmPrefs.font == f) PebblePill(text = "On", selected = true, onClick = { PmPrefs.setFont(f) }) else null,
+                                trailing = if (PmPrefs.font == f) ({ PebblePill(text = "On", selected = true, onClick = { PmPrefs.updateFont(f) }) }) else null,
                                 onClick = {
-                                    PmPrefs.setFont(f)
+                                    PmPrefs.updateFont(f)
                                     sheet = null
                                 },
                             )
@@ -243,9 +243,9 @@ fun SettingsScreen(
                         ).forEach { (code, label) ->
                             PebbleNavRow(
                                 title = label,
-                                trailing = if (PmPrefs.lang == code) PebblePill(text = "On", selected = true, onClick = { PmPrefs.setLang(code) }) else null,
+                                trailing = if (PmPrefs.lang == code) ({ PebblePill(text = "On", selected = true, onClick = { PmPrefs.updateLang(code) }) }) else null,
                                 onClick = {
-                                    PmPrefs.setLang(code)
+                                    PmPrefs.updateLang(code)
                                     sheet = null
                                 },
                             )

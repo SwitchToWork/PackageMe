@@ -28,7 +28,7 @@ object AdbCert {
         for (p in parts) body.write(p, 0, p.size)
         val b = body.toByteArray()
         val out = ByteArrayOutputStream()
-        out.write(tag.toByte())
+        out.write(tag)
         val l = len(b.size)
         out.write(l, 0, l.size)
         out.write(b, 0, b.size)

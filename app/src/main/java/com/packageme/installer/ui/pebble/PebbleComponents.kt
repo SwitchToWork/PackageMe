@@ -658,6 +658,37 @@ fun PebbleSearchField(
     }
 }
 
+/** A small word in a rounded box: "Fast charging", "High confidence", "Downloaded". */
+@Composable
+fun PebbleBadge(
+    text: String,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    tone: PebbleTone = PebbleTone.Accent,
+) {
+    val pal = pebble
+    val (bg, fg) = when (tone) {
+        PebbleTone.Accent -> pal.soft to pal.accentDeep
+        PebbleTone.Ok -> pal.soft to pal.ok
+        PebbleTone.Warn -> pal.warn.copy(alpha = 0.16f) to pal.warn
+        PebbleTone.Danger -> pal.danger.copy(alpha = 0.14f) to pal.danger
+        PebbleTone.Quiet -> pal.chip to pal.muted
+    }
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(PebbleDim.pill))
+            .background(bg)
+            .padding(horizontal = 11.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(14.dp))
+        Text(text, style = PebbleType.label, color = fg, maxLines = 1)
+    }
+}
+
+enum class PebbleTone { Accent, Ok, Warn, Danger, Quiet }
+
 /**
  * What a page says when it has nothing to show.
  *

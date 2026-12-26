@@ -76,7 +76,7 @@ PackageMe is a native Kotlin app — Jetpack Compose, Material 3, and Pebble's d
 ./gradlew :app:assembleDebug      # app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Needs JDK 17+ and Android SDK platform 37.1 with build-tools 37.
+Needs JDK 17+ and Android SDK platform 37.2 with build-tools 37.
 
 ---
 

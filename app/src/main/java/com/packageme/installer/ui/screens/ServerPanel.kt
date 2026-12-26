@@ -80,7 +80,7 @@ fun ServerPanel(onDismiss: () -> Unit) {
                         customise = customise,
                         canLeft = order.indexOf(id) > 0,
                         canRight = order.indexOf(id) < order.lastIndex,
-                        onSelect = { PmPrefs.setServerSelected(id) },
+                        onSelect = { PmPrefs.selectServer(id) },
                         onLeft = { PmPrefs.moveServer(id, -1) },
                         onRight = { PmPrefs.moveServer(id, 1) },
                     )

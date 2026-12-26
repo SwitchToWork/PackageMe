@@ -67,7 +67,7 @@ object PmPrefs {
         serverSelected = sp.getString("serverSelected", SyncServers.all.first().id) ?: SyncServers.all.first().id
     }
 
-    fun setServerSelected(id: String) {
+    fun selectServer(id: String) {
         serverSelected = id
         sp.edit().putString("serverSelected", id).apply()
     }
@@ -90,32 +90,32 @@ object PmPrefs {
         sp.edit().remove("serverOrder").apply()
     }
 
-    fun setTheme(v: String) {
+    fun updateTheme(v: String) {
         theme = v
         sp.edit().putString("theme", v).apply()
     }
 
-    fun setAccent(v: String) {
+    fun updateAccent(v: String) {
         accent = v
         sp.edit().putString("accent", v).apply()
     }
 
-    fun setFont(v: AppFont) {
+    fun updateFont(v: AppFont) {
         font = v
         sp.edit().putString("font", v.storageId).apply()
     }
 
-    fun setLang(v: String) {
+    fun updateLang(v: String) {
         lang = v
         sp.edit().putString("lang", v).apply()
     }
 
-    fun setMode(v: String) {
+    fun updateMode(v: String) {
         mode = v
         sp.edit().putString("mode", v).apply()
     }
 
-    fun setNetAllowed(v: Boolean) {
+    fun updateNetAllowed(v: Boolean) {
         netAllowed = v
         sp.edit().putBoolean("net", v).apply()
     }

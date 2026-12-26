@@ -8,7 +8,7 @@ plugins {
 android {
     namespace = "com.packageme.installer"
     compileSdk {
-        version = release(37) { minorApiLevel = 1 }
+        version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
