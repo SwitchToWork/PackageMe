@@ -111,6 +111,21 @@ object PmPrefs {
     var fancyMotion by mutableStateOf(true)
         private set
 
+    /** Soft light around buttons and cards. */
+    var glow by mutableStateOf(true)
+        private set
+
+    /** bloom | classic — the opening animation. */
+    var splashAnim by mutableStateOf("bloom")
+        private set
+
+    var navGlow by mutableStateOf(false)
+        private set
+
+    /** Take the install sheet's colour from the app's icon. */
+    var iconColor by mutableStateOf(true)
+        private set
+
     fun init(context: Context) {
         sp = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         theme = sp.getString("theme", "material") ?: "material"
@@ -144,6 +159,30 @@ object PmPrefs {
         blacklistJson = sp.getString("blacklist", "{}") ?: "{}"
         centreCard = sp.getBoolean("centreCard", false)
         fancyMotion = sp.getBoolean("fancyMotion", true)
+        glow = sp.getBoolean("glow", true)
+        splashAnim = sp.getString("splashAnim", "bloom") ?: "bloom"
+        navGlow = sp.getBoolean("navGlow", false)
+        iconColor = sp.getBoolean("iconColor", true)
+    }
+
+    fun updateGlow(v: Boolean) {
+        glow = v
+        sp.edit().putBoolean("glow", v).apply()
+    }
+
+    fun updateSplashAnim(v: String) {
+        splashAnim = v
+        sp.edit().putString("splashAnim", v).apply()
+    }
+
+    fun updateNavGlow(v: Boolean) {
+        navGlow = v
+        sp.edit().putBoolean("navGlow", v).apply()
+    }
+
+    fun updateIconColor(v: Boolean) {
+        iconColor = v
+        sp.edit().putBoolean("iconColor", v).apply()
     }
 
     fun updateCentreCard(v: Boolean) {

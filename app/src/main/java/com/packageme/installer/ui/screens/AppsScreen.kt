@@ -111,6 +111,13 @@ fun AppsScreen(onDebloat: () -> Unit) {
             Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
                 PebbleSearchField(value = query, onValueChange = { query = it }, placeholder = "Search apps")
                 Spacer(Modifier.height(10.dp))
+                PebblePill(
+                    text = "Debloater · remove system apps safely",
+                    icon = Icons.Rounded.DeleteOutline,
+                    onClick = onDebloat,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(10.dp))
                 PebbleSegmented(
                     options = AppFilter.entries.map { it.label },
                     selected = filter.ordinal,
@@ -152,14 +159,6 @@ fun AppsScreen(onDebloat: () -> Unit) {
                                 if (i < chunk.lastIndex) PebbleDivider(startInset = PebbleDim.cardPad)
                             }
                         }
-                    }
-                    item {
-                        PebblePill(
-                            text = "Debloater · remove system apps safely",
-                            icon = Icons.Rounded.DeleteOutline,
-                            onClick = onDebloat,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
                     }
                 }
             }

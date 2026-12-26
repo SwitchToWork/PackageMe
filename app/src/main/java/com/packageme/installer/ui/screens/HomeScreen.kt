@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.InstallMobile
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Settings
@@ -132,7 +133,7 @@ fun HomeScreen(
                         .fillMaxSize()
                         .verticalScroll(scroll)
                         .padding(horizontal = PebbleDim.gutter)
-                        .padding(bottom = 230.dp),
+                        .padding(bottom = PebbleDim.navClearance),
                 ) {
                 update?.let { r ->
                     PebbleCard {
@@ -155,6 +156,26 @@ fun HomeScreen(
                             style = PebbleType.body,
                             color = pebble.muted,
                         )
+                        Spacer(Modifier.height(16.dp))
+                        PebblePrimaryButton(
+                            text = "Choose files",
+                            icon = Icons.Rounded.FolderOpen,
+                            onClick = { picker.launch(arrayOf("*/*")) },
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        PebblePill(
+                            text = "Flash modules",
+                            icon = Icons.Rounded.Extension,
+                            onClick = { modulePicker.launch(arrayOf("*/*")) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        PebblePill(
+                            text = "Install from link",
+                            icon = Icons.Rounded.Link,
+                            onClick = { showLink = true },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
                 }
 
@@ -175,11 +196,12 @@ fun HomeScreen(
                     )
                     PebbleDivider(startInset = PebbleDim.cardPad)
                     PebbleNavRow(
-                        title = "Debloater",
-                        subtitle = "The Universal Android Debloater list",
-                        icon = Icons.Rounded.Extension,
+                        title = "Profile · ${Profiles.active().name}",
+                        subtitle = "${PmPrefs.installMode.replaceFirstChar { it.uppercase() }} install" +
+                            if (Profiles.active().installer.isNotEmpty()) " · as ${Profiles.active().installer}" else "",
+                        icon = Icons.Rounded.Tune,
                         chevron = true,
-                        onClick = onDebloat,
+                        onClick = onSettings,
                     )
                     PebbleDivider(startInset = PebbleDim.cardPad)
                     PebbleNavRow(
@@ -234,35 +256,6 @@ fun HomeScreen(
                 }
             }
 
-            // Bottom-anchored actions: everything the thumb needs is at the bottom of the screen.
-            Column(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(horizontal = PebbleDim.gutter)
-                    .padding(bottom = 104.dp),
-            ) {
-                PebblePrimaryButton(
-                    text = "Choose files",
-                    icon = Icons.Rounded.FolderOpen,
-                    onClick = { picker.launch(arrayOf("*/*")) },
-                )
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PebblePill(
-                        text = "Install from link",
-                        icon = Icons.Rounded.Link,
-                        onClick = { showLink = true },
-                        modifier = Modifier.weight(1f),
-                    )
-                    PebblePill(
-                        text = "Flash modules",
-                        icon = Icons.Rounded.Extension,
-                        onClick = { modulePicker.launch(arrayOf("*/*")) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
         }
     }
 

@@ -1,6 +1,8 @@
 package com.packageme.installer.ui.screens
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,6 +29,7 @@ import com.packageme.installer.ui.pebble.PebblePage
 import com.packageme.installer.ui.pebble.PebblePill
 import com.packageme.installer.ui.pebble.PebbleTone
 import com.packageme.installer.ui.pebble.PebbleSheet
+import com.packageme.installer.ui.pebble.PebbleSegmented
 import com.packageme.installer.ui.pebble.PebbleTopBar
 import com.packageme.installer.ui.theme.PebbleType
 import com.packageme.installer.ui.theme.pebble
@@ -36,13 +39,24 @@ import com.packageme.installer.ui.timeAgo
 fun HistoryScreen() {
     val hist = Pm.history
     var open by remember { mutableStateOf<HistRow?>(null) }
+    var filter by remember { mutableStateOf("all") }
     PebblePage {
         Column(Modifier.fillMaxSize()) {
-            PebbleTopBar(title = "History", eyebrow = "Everything the installer did")
-            if (hist.isEmpty()) {
+            PebbleTopBar(title = "History", eyebrow = "Every install this app performed")
+            Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
+                val segs = listOf("all" to "All", "ok" to "Installed", "fail" to "Failed")
+                PebbleSegmented(
+                    options = segs.map { it.second },
+                    selected = segs.indexOfFirst { it.first == filter }.coerceAtLeast(0),
+                    onSelect = { filter = segs[it].first },
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            val rows = hist.filter { filter == "all" || (if (filter == "ok") it.ok else !it.ok) }
+            if (rows.isEmpty()) {
                 PebbleEmpty(
-                    title = "Nothing installed yet",
-                    message = "Your last installs will appear here.",
+                    title = if (hist.isEmpty()) "Installs appear here once you install something" else "Nothing matches this filter",
+                    message = null,
                     icon = Icons.Rounded.History,
                 )
             } else {
@@ -55,7 +69,7 @@ fun HistoryScreen() {
                     ),
                     verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(PebbleDim.groupGap),
                 ) {
-                    items(hist.chunked(15), key = { it.first().ts.toString() + it.first().pkg }) { chunk ->
+                    items(rows.chunked(15), key = { it.first().ts.toString() + it.first().pkg }) { chunk ->
                         PebbleCard {
                             chunk.forEachIndexed { i, row ->
                                 PebbleNavRow(
@@ -78,8 +92,10 @@ fun HistoryScreen() {
                             }
                         }
                     }
-                    item {
-                        PebblePill(text = "Clear history", onClick = { Pm.clearHistory() })
+                    if (hist.isNotEmpty()) {
+                        item {
+                            PebblePill(text = "Clear install history · ${hist.size}", onClick = { Pm.clearHistory() })
+                        }
                     }
                 }
             }
