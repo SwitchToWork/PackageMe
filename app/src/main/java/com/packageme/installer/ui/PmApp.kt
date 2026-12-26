@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,7 +43,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import com.packageme.installer.ui.pebble.PebbleDim
 import com.packageme.installer.ui.screens.AboutScreen
 import com.packageme.installer.ui.screens.AppsScreen
@@ -117,6 +120,16 @@ fun PmApp() {
     val accent = PebblePalette.hex(PmPrefs.accent)
 
     PackageMeTheme(dark = dark, pitchBlack = pitch, accent = accent, font = PmPrefs.font) {
+        // Edge-to-edge: the page's wash runs behind the status bar, the content starts under it,
+        // and the status-bar icons flip to whichever reads on the palette in force.
+        val view = LocalView.current
+        LaunchedEffect(dark) {
+            val window = (view.context as? android.app.Activity)?.window ?: return@LaunchedEffect
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !dark
+            controller.isAppearanceLightNavigationBars = !dark
+        }
+
         val stack = remember { mutableStateListOf<PmScreen>(PmScreen.Install) }
         val current = stack.last()
         val topLevel = TABS.any { it.screen == current }
@@ -136,6 +149,7 @@ fun PmApp() {
                 targetState = current,
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
                 label = "page",
+                modifier = Modifier.fillMaxSize().statusBarsPadding(),
             ) { screen ->
                 when (screen) {
                     PmScreen.Install -> HomeScreen(

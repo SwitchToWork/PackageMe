@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import com.packageme.installer.ui.InstallerFlow
 import com.packageme.installer.ui.Pm
 import com.packageme.installer.ui.PmApp
@@ -21,6 +22,7 @@ import org.json.JSONObject
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         Journal.init(this)
