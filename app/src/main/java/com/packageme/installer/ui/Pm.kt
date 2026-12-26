@@ -74,6 +74,7 @@ object Pm {
     fun init(application: Application) {
         app = application
         PmPrefs.init(application)
+        Strings.init(application)
         history = readHistory(application)
         refreshAuth()
     }

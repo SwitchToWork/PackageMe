@@ -71,6 +71,7 @@ import androidx.compose.runtime.compositionLocalOf
 import com.packageme.installer.ui.theme.PebblePal
 import com.packageme.installer.ui.theme.PebblePalette
 import com.packageme.installer.ui.theme.PebbleType
+import com.packageme.installer.ui.Strings
 import com.packageme.installer.ui.theme.pebble
 
 /**
@@ -158,7 +159,7 @@ fun PebbleTopBar(
         Column(Modifier.weight(1f)) {
             if (eyebrow != null) {
                 Text(
-                    text = eyebrow,
+                    text = Strings.t(eyebrow),
                     style = PebbleType.eyebrow,
                     color = pebble.muted,
                     maxLines = 1,
@@ -166,7 +167,7 @@ fun PebbleTopBar(
                 )
             }
             Text(
-                text = title,
+                text = Strings.t(title),
                 style = PebbleType.title,
                 color = pebble.ink,
                 maxLines = 1,
@@ -261,7 +262,7 @@ fun PebbleSectionLabel(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = text,
+            text = Strings.t(text),
             style = PebbleType.section,
             color = pebble.muted,
             modifier = Modifier.weight(1f),
@@ -349,7 +350,7 @@ fun PebbleSegmented(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = label,
+                    text = Strings.t(label),
                     style = PebbleType.pill,
                     color = fg,
                     maxLines = 1,
@@ -443,9 +444,9 @@ fun PebbleToggleRow(
         Icon(icon, null, tint = pal.ink, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = PebbleType.row, color = pal.ink)
+            Text(Strings.t(title), style = PebbleType.row, color = pal.ink)
             if (subtitle != null) {
-                Text(subtitle, style = PebbleType.body, color = pal.muted)
+                Text(Strings.t(subtitle), style = PebbleType.body, color = pal.muted)
             }
         }
         Spacer(Modifier.width(10.dp))
@@ -593,7 +594,7 @@ fun PebblePrimaryButton(
             Spacer(Modifier.width(9.dp))
         }
         Text(
-            text = text,
+            text = Strings.t(text),
             style = PebbleType.pill.copy(fontSize = 17.sp),
             color = if (enabled) pal.onAccent else pal.muted,
             maxLines = 1,
@@ -637,7 +638,7 @@ fun PebbleSearchField(
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (value.isEmpty()) {
-                Text(placeholder, style = PebbleType.body.copy(fontSize = PebbleType.row.fontSize), color = pal.muted)
+                Text(Strings.t(placeholder), style = PebbleType.body.copy(fontSize = PebbleType.row.fontSize), color = pal.muted)
             }
             BasicTextField(
                 value = value,
@@ -729,14 +730,14 @@ fun PebbleEmpty(
             ) { Icon(icon, null, tint = pal.muted, modifier = Modifier.size(24.dp)) }
             Spacer(Modifier.height(16.dp))
         }
-        Text(title, style = PebbleType.row, color = pal.ink, textAlign = TextAlign.Center)
+        Text(Strings.t(title), style = PebbleType.row, color = pal.ink, textAlign = TextAlign.Center)
         if (message != null) {
             Spacer(Modifier.height(6.dp))
-            Text(message, style = PebbleType.body, color = pal.muted, textAlign = TextAlign.Center)
+            Text(Strings.t(message), style = PebbleType.body, color = pal.muted, textAlign = TextAlign.Center)
         }
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(18.dp))
-            PebblePill(actionLabel, selected = true, onClick = onAction)
+            PebblePill(Strings.t(actionLabel), selected = true, onClick = onAction)
         }
     }
 }
@@ -787,9 +788,9 @@ fun PebbleSheetHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(title, style = PebbleType.sheetTitle, color = pal.ink)
+                Text(Strings.t(title), style = PebbleType.sheetTitle, color = pal.ink)
                 if (subtitle != null) {
-                    Text(subtitle, style = PebbleType.body, color = pal.muted)
+                    Text(Strings.t(subtitle), style = PebbleType.body, color = pal.muted)
                 }
             }
             if (onClose != null) {
@@ -804,7 +805,7 @@ fun PebbleSheetHeader(
 fun PebblePageTitle(title: String, modifier: Modifier = Modifier, eyebrow: String? = null) {
     Column(modifier.padding(horizontal = PebbleDim.gutter)) {
         if (eyebrow != null) Text(eyebrow, style = PebbleType.eyebrow, color = pebble.muted)
-        Text(title, style = PebbleType.title, color = pebble.ink)
+        Text(Strings.t(title), style = PebbleType.title, color = pebble.ink)
     }
 }
 

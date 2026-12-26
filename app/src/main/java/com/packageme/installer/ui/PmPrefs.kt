@@ -274,6 +274,7 @@ object PmPrefs {
     fun updateLang(v: String) {
         lang = v
         sp.edit().putString("lang", v).apply()
+        Strings.apply(v)
     }
 
     fun updateMode(v: String) {

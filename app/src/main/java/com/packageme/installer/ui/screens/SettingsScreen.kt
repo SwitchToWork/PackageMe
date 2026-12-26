@@ -427,17 +427,8 @@ fun SettingsScreen(
             PebbleSheet(onDismiss = { sheet = null }, title = "Language") {
                 Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
                     PebbleCard {
-                        listOf(
-                            "auto" to "Device language",
-                            "en" to "English",
-                            "hi" to "हिन्दी",
-                            "es" to "Español",
-                            "de" to "Deutsch",
-                            "ja" to "日本語",
-                            "zh" to "简体中文",
-                            "tr" to "Türkçe",
-                            "ko" to "한국어",
-                        ).forEach { (code, label) ->
+                        val langs = listOf("auto" to "Device language") + com.packageme.installer.ui.Strings.names().toList()
+                        langs.forEach { (code, label) ->
                             PebbleNavRow(
                                 title = label,
                                 trailing = if (PmPrefs.lang == code) ({ PebblePill(text = "On", selected = true, onClick = { PmPrefs.updateLang(code) }) }) else null,

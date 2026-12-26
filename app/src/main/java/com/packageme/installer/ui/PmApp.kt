@@ -286,7 +286,7 @@ private fun PebbleBottomBar(
                 }
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    tab.label,
+                    Strings.t(tab.label),
                     style = PebbleType.tab,
                     color = tint,
                 )
