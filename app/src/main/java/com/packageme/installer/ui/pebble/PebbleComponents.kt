@@ -144,7 +144,7 @@ fun PebbleTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = PebbleDim.gutter, end = PebbleDim.gutter, top = 10.dp, bottom = 14.dp),
+            .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
@@ -193,8 +193,8 @@ fun PebbleRoundButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     filled: Boolean = false,
-    size: Dp = 48.dp,
-    iconSize: Dp = 22.dp,
+    size: Dp = 40.dp,
+    iconSize: Dp = 24.dp,
 ) {
     val pal = pebble
     val bg by animateColorAsState(if (filled) pal.accent else pal.card, tween(180), label = "roundBg")
@@ -751,7 +751,7 @@ fun PebbleEmpty(
     Column(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = 28.dp, vertical = 40.dp),
+            .padding(horizontal = 24.dp, vertical = 36.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (icon != null) {
@@ -818,11 +818,11 @@ fun PebbleSheetHeader(
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(start = PebbleDim.gutter, end = PebbleDim.gutter, bottom = 14.dp),
+                .padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(Strings.t(title), style = PebbleType.sheetTitle, color = pal.ink)
+                Text(Strings.t(title), style = PebbleType.row.copy(fontWeight = FontWeight.Bold), color = pal.ink)
                 if (subtitle != null) {
                     Text(Strings.t(subtitle), style = PebbleType.body, color = pal.muted)
                 }

@@ -324,7 +324,7 @@ private fun LookTab(onFont: () -> Unit, onLang: () -> Unit) {
                     val on = PmPrefs.accent == hex
                     Box(
                         Modifier
-                            .size(38.dp)
+                            .size(44.dp)
                             .clip(CircleShape)
                             .background(c)
                             .clickable { PmPrefs.updateAccent(hex) },

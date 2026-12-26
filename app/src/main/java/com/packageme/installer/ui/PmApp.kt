@@ -243,7 +243,7 @@ private fun PebbleBottomBar(
             .padding(horizontal = 12.dp, vertical = 10.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(50))
-            .background(pal.card)
+            .background(pal.card.copy(alpha = 0.86f))
             .padding(horizontal = 6.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
