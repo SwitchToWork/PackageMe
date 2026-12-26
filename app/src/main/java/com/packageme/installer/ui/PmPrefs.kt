@@ -34,7 +34,7 @@ object PmPrefs {
         private set
 
     /** root, shizuku, adb or system — who installs the package. */
-    var mode by mutableStateOf("root")
+    var mode by mutableStateOf("auto")
         private set
 
     /** true when the engine may use the network (link installs, VirusTotal, the debloat list). */
@@ -117,7 +117,7 @@ object PmPrefs {
         accent = sp.getString("accent", "") ?: ""
         font = AppFont.fromStorage(sp.getString("font", AppFont.ONEGIT.storageId))
         lang = sp.getString("lang", "auto") ?: "auto"
-        mode = sp.getString("mode", "root") ?: "root"
+        mode = sp.getString("mode", "auto") ?: "auto"
         netAllowed = sp.getBoolean("net", true)
         val saved = sp.getString("serverOrder", null)
         if (saved != null) {

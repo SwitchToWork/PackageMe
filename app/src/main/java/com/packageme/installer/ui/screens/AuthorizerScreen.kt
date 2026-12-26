@@ -41,6 +41,7 @@ private data class Mode(val id: String, val name: String, val sub: String)
 
 private val MODES =
     listOf(
+        Mode("auto", "Automatic", "Shizuku first, then Root"),
         Mode("root", "Root", "Runs su — silent installs, system apps, downgrades"),
         Mode("shizuku", "Shizuku", "Shizuku's shell — silent installs without root"),
         Mode("adb", "Wireless debugging", "The app's own adb connection over Wi-Fi"),
@@ -70,6 +71,7 @@ fun AuthorizerScreen(onBack: () -> Unit, onAdb: () -> Unit = {}) {
                         val on = PmPrefs.mode == m.id
                         val ready =
                             when (m.id) {
+                                "auto" -> auth.root == "yes" || auth.shizukuGranted
                                 "root" -> auth.root == "yes"
                                 "shizuku" -> auth.shizukuGranted
                                 "system" -> auth.canInstall
@@ -80,6 +82,7 @@ fun AuthorizerScreen(onBack: () -> Unit, onAdb: () -> Unit = {}) {
                             subtitle = m.sub,
                             icon =
                                 when (m.id) {
+                                    "auto" -> Icons.Rounded.Bolt
                                     "root" -> Icons.Rounded.AdminPanelSettings
                                     "shizuku" -> Icons.Rounded.Bolt
                                     "adb" -> Icons.Rounded.Terminal
@@ -134,6 +137,25 @@ fun AuthorizerScreen(onBack: () -> Unit, onAdb: () -> Unit = {}) {
                 )
 
                 Spacer(Modifier.height(10.dp))
+
+                if (!auth.canInstall) {
+                    PebblePrimaryButton(
+                        text = "Allow installing apps",
+                        onClick = {
+                            try {
+                                context.startActivity(
+                                    android.content.Intent(
+                                        android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                        android.net.Uri.parse("package:" + context.packageName),
+                                    ),
+                                )
+                            } catch (t: Throwable) {
+                                Pm.toast("Could not open the setting")
+                            }
+                        },
+                    )
+                    Spacer(Modifier.height(10.dp))
+                }
 
                 PebblePrimaryButton(
                     text = "Wireless debugging setup",

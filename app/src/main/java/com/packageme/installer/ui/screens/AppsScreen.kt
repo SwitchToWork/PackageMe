@@ -331,6 +331,17 @@ private fun AppSheet(app: AppRow, onDismiss: () -> Unit) {
                         )
                         PebbleDivider(startInset = PebbleDim.cardPad)
                         PebbleNavRow(
+                            title = "Copy package name",
+                            icon = Icons.Rounded.ContentCopy,
+                            onClick = {
+                                val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+                                cm?.setPrimaryClip(android.content.ClipData.newPlainText("package", app.pkg))
+                                Pm.toast("Copied")
+                                onDismiss()
+                            },
+                        )
+                        PebbleDivider(startInset = PebbleDim.cardPad)
+                        PebbleNavRow(
                             title = "Uninstall for all users",
                             subtitle = "Removes it from every user on this device",
                             icon = Icons.Rounded.DeleteOutline,

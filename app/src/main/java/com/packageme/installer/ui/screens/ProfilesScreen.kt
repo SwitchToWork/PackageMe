@@ -39,7 +39,7 @@ import com.packageme.installer.ui.pebble.PebbleTone
 import com.packageme.installer.ui.theme.PebbleType
 import com.packageme.installer.ui.theme.pebble
 
-private val AUTHORIZERS = listOf("inherit" to "Global", "root" to "Root", "shizuku" to "Shizuku", "adb" to "Wireless", "system" to "System")
+private val AUTHORIZERS = listOf("inherit" to "Global", "auto" to "Automatic", "root" to "Root", "shizuku" to "Shizuku", "adb" to "Wireless", "system" to "System")
 private val INSTALL_MODES = listOf("inherit" to "Global", "dialog" to "Dialog", "automatic" to "Automatic", "notification" to "Notification", "silent" to "Silent")
 private val INSTALLERS = listOf("" to "None", "@initiator" to "Initiating app", "@self" to "PackageMe", "com.android.vending" to "Play Store", "com.android.shell" to "Shell")
 private val DEXOPTS = listOf("" to "Off", "speed-profile" to "Speed profile", "speed" to "Speed", "everything" to "Everything")

@@ -85,6 +85,7 @@ fun SettingsScreen(
     onUpdates: () -> Unit,
     onBlacklist: () -> Unit,
     onSystem: () -> Unit,
+    onDownloads: () -> Unit = {},
 ) {
     var sheet by remember { mutableStateOf<String?>(null) }
     var showServers by remember { mutableStateOf(false) }
@@ -308,6 +309,14 @@ fun SettingsScreen(
                 Spacer(Modifier.height(PebbleDim.groupGap))
 
                 PebbleGroup(header = "More") {
+                    PebbleNavRow(
+                        title = "Downloads",
+                        subtitle = "How the releases did (developer)",
+                        icon = Icons.Rounded.Info,
+                        chevron = true,
+                        onClick = onDownloads,
+                    )
+                    PebbleDivider(startInset = PebbleDim.cardPad)
                     PebbleNavRow(
                         title = "Backup and restore",
                         subtitle = "Copy your settings, profiles and blacklist to the clipboard",
