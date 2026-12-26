@@ -119,10 +119,8 @@ fun AppsScreen(onDebloat: () -> Unit) {
             }
             Spacer(Modifier.height(10.dp))
             if (all == null) {
-                Column(Modifier.padding(PebbleDim.gutter)) {
-                    repeat(6) {
-                        com.packageme.installer.ui.pebble.PebbleSkeleton(Modifier.fillMaxWidth().padding(vertical = 6.dp), height = 44.dp, radius = 14.dp)
-                    }
+                Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
+                    com.packageme.installer.ui.pebble.PebbleSpinner()
                 }
             } else if (list.isEmpty()) {
                 PebbleEmpty(

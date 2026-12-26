@@ -35,6 +35,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBackIosNew
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Android
@@ -395,11 +396,18 @@ fun PebbleSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: 
         checked = checked,
         onCheckedChange = onCheckedChange,
         enabled = enabled,
+        thumbContent = {
+            Icon(
+                imageVector = if (checked) Icons.Rounded.Check else Icons.Rounded.Close,
+                contentDescription = null,
+                modifier = Modifier.size(SwitchDefaults.IconSize),
+            )
+        },
         colors = SwitchDefaults.colors(
-            checkedThumbColor = Color.White,
+            checkedThumbColor = pal.onAccent,
             checkedTrackColor = pal.accent,
             checkedBorderColor = Color.Transparent,
-            uncheckedThumbColor = Color.White,
+            uncheckedThumbColor = pal.muted,
             uncheckedTrackColor = if (pal.dark) pal.hair else Color(0xFFDDE2D2),
             uncheckedBorderColor = Color.Transparent,
         ),
