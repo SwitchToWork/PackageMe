@@ -66,12 +66,12 @@ import com.packageme.installer.ui.theme.pebble
 
 private val ACCENTS =
     listOf(
-        "" to "Sage",
-        "#1B6EF3" to "Blue",
+        "" to "Blue",
         "#8B5CF6" to "Purple",
         "#12B76A" to "Green",
         "#EC4899" to "Pink",
         "#F59E0B" to "Amber",
+        "#4C6B2F" to "Sage",
     )
 
 @Composable
@@ -185,7 +185,7 @@ fun SettingsScreen(
                     Column(Modifier.padding(PebbleDim.cardPad)) {
                         Text("Theme", style = PebbleType.label, color = pebble.muted)
                         Spacer(Modifier.height(8.dp))
-                        val themes = listOf("system" to "System", "light" to "Light", "dark" to "Dark", "pitch" to "Pitch black")
+                        val themes = listOf("material" to "Material", "system" to "System", "light" to "Light", "dark" to "Dark", "pitch" to "Pitch black")
                         PebbleSegmented(
                             options = themes.map { it.second },
                             selected = themes.indexOfFirst { it.first == PmPrefs.theme }.coerceAtLeast(0),

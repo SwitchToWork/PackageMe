@@ -223,7 +223,7 @@ fun PmApp() {
     }
 }
 
-/** The floating bottom bar: a card of five tabs with one accent pill for the tab in force. */
+/** The bottom bar, as the web UI drew it: a pill bar, the tab in force filled with the accent. */
 @Composable
 private fun PebbleBottomBar(
     current: PmScreen,
@@ -235,31 +235,32 @@ private fun PebbleBottomBar(
     Row(
         modifier
             .navigationBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(PebbleDim.card))
+            .clip(RoundedCornerShape(50))
             .background(pal.card)
-            .padding(horizontal = 8.dp, vertical = 10.dp),
+            .padding(horizontal = 6.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TABS.forEach { tab ->
             val on = tab.screen == current
             val bg by androidx.compose.animation.animateColorAsState(
-                if (on) pal.soft else Color.Transparent,
-                androidx.compose.animation.core.tween(220),
+                if (on) pal.accent else Color.Transparent,
+                androidx.compose.animation.core.tween(200),
                 label = "tabBg",
             )
             val tint by androidx.compose.animation.animateColorAsState(
-                if (on) pal.accentDeep else pal.muted,
-                androidx.compose.animation.core.tween(220),
+                if (on) pal.onAccent else pal.muted,
+                androidx.compose.animation.core.tween(200),
                 label = "tabTint",
             )
             val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
             Column(
                 Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(PebbleDim.pill))
+                    .clip(RoundedCornerShape(50))
+                    .background(bg)
                     .clickable(
                         interactionSource = interaction,
                         indication = null,
@@ -267,23 +268,15 @@ private fun PebbleBottomBar(
                         haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
                         onSelect(tab.screen)
                     }
-                    .padding(vertical = 4.dp),
+                    .padding(vertical = 7.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Box(
-                    Modifier
-                        .clip(RoundedCornerShape(PebbleDim.pill))
-                        .background(bg)
-                        .padding(horizontal = 16.dp, vertical = 5.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        tab.icon,
-                        contentDescription = tab.label,
-                        tint = tint,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
+                Icon(
+                    tab.icon,
+                    contentDescription = tab.label,
+                    tint = tint,
+                    modifier = Modifier.size(22.dp),
+                )
                 Spacer(Modifier.height(2.dp))
                 Text(
                     Strings.t(tab.label),

@@ -20,7 +20,7 @@ object PmPrefs {
     private lateinit var sp: SharedPreferences
 
     /** System, Light, Dark or Pitch black. */
-    var theme by mutableStateOf("system")
+    var theme by mutableStateOf("material")
         private set
 
     /** "#RRGGBB", or "" for Pebble's own sage. */
@@ -113,7 +113,7 @@ object PmPrefs {
 
     fun init(context: Context) {
         sp = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-        theme = sp.getString("theme", "system") ?: "system"
+        theme = sp.getString("theme", "material") ?: "material"
         accent = sp.getString("accent", "") ?: ""
         font = AppFont.fromStorage(sp.getString("font", AppFont.ONEGIT.storageId))
         lang = sp.getString("lang", "auto") ?: "auto"

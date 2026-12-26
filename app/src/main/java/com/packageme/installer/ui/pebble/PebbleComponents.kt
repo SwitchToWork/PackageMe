@@ -84,7 +84,7 @@ import com.packageme.installer.ui.theme.pebble
  * components lines up with one built later without either author measuring.
  */
 object PebbleDim {
-    val card = 28.dp
+    val card = 32.dp
     val panel = 22.dp
     val tile = 18.dp
     val pill = 50.dp
@@ -488,7 +488,7 @@ fun PebbleNavRow(
                     Modifier
                 },
             )
-            .padding(horizontal = PebbleDim.cardPad, vertical = 16.dp),
+            .padding(horizontal = 22.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         when {

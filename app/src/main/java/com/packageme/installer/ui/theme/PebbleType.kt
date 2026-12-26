@@ -63,7 +63,7 @@ object PebbleType {
 
     /** The heading over a group of rows: "Battery alerts". */
     val section: TextStyle
-        @Composable get() = t(15, FontWeight.SemiBold, 0.1f, 19, family)
+        @Composable get() = t(19, FontWeight.Bold, -0.2f, 24, family)
 
     /** A row's name. */
     val row: TextStyle

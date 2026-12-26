@@ -5,12 +5,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import com.packageme.installer.R
+import com.packageme.installer.ui.PmPrefs
 
 /**
  * The face the app draws its text in.
@@ -70,6 +72,82 @@ fun appFontFamily(font: AppFont): FontFamily =
     }
 
 /**
+ * The PackageMe palette, taken from the old web app's own CSS tokens.
+ *
+ * The web UI had four themes: Light (#F2F2F2 page, white cards), Dark (#161719),
+ * Pitch black (#000000) and Material (the sage wash), plus the accent choices
+ * (blue by default, purple, green, pink, amber). These are those numbers.
+ */
+object PmPalette {
+    private fun pal(
+        dark: Boolean,
+        bg: Long,
+        card: Long,
+        ink: Long,
+        muted: Long,
+        divider: Long,
+        chip: Long,
+        seg: Long,
+        accent: Long,
+        accentDeep: Long,
+        ok: Long = 0xFF2EA043,
+        warn: Long = 0xFFC08A1E,
+        danger: Long = 0xFFE53935,
+    ): PebblePal {
+        val c = Color(card)
+        val a = Color(accent)
+        return PebblePal(
+            dark = dark,
+            bg = Color(bg),
+            bgTop = Color(bg),
+            card = c,
+            panel = Color(chip),
+            ink = Color(ink),
+            muted = Color(muted),
+            hair = Color(divider),
+            chip = Color(chip),
+            seg = Color(seg),
+            accent = a,
+            accentDeep = Color(accentDeep),
+            onAccent = if (a.luminance() > 0.45f) Color(0xFF151515) else Color.White,
+            soft = if (dark) androidx.compose.ui.graphics.lerp(c, a, 0.22f) else androidx.compose.ui.graphics.lerp(c, a, 0.13f),
+            ok = Color(ok),
+            warn = Color(warn),
+            danger = Color(danger),
+        )
+    }
+
+    fun light(accent: Color? = null): PebblePal =
+        pal(
+            false, 0xFFF2F2F2, 0xFFFFFFFF, 0xFF191919, 0xFF767676, 0xFFEFEFEF, 0xFFF0F0F0, 0xFFE8E8E8,
+            accent?.let { accentToLong(it) } ?: 0xFF1B6EF3,
+            accent?.let { deep(it) } ?: 0xFF1557C0,
+        )
+
+    fun dark(accent: Color? = null): PebblePal =
+        pal(
+            true, 0xFF161719, 0xFF242527, 0xFFF2F2F2, 0xFFB3B3B3, 0xFF333436, 0xFF323335, 0xFF323335,
+            accent?.let { accentToLong(it) } ?: 0xFF1B6EF3,
+            accent?.let { deep(it) } ?: 0xFF1557C0,
+        )
+
+    fun pitch(accent: Color? = null): PebblePal =
+        pal(
+            true, 0xFF000000, 0xFF0D0D0F, 0xFFF2F2F2, 0xFFA8A8A8, 0xFF1D1D20, 0xFF171719, 0xFF171719,
+            accent?.let { accentToLong(it) } ?: 0xFF1B6EF3,
+            accent?.let { deep(it) } ?: 0xFF1557C0,
+        )
+
+    private fun accentToLong(c: Color): Long =
+        (0xFFL shl 24) or
+            ((c.red * 255).toLong().toInt().toLong() shl 16) or
+            ((c.green * 255).toLong().toInt().toLong() shl 8) or
+            (c.blue * 255).toLong().toInt().toLong()
+
+    private fun deep(c: Color): Long = accentToLong(androidx.compose.ui.graphics.lerp(c, Color.Black, 0.18f))
+}
+
+/**
  * Pebble, stated in Material's vocabulary.
  *
  * A screen asks for a *card*, a *panel*, *ink*, *muted ink* and a *hairline*, and
@@ -86,9 +164,15 @@ fun PackageMeTheme(
     content: @Composable () -> Unit,
 ) {
     val pal =
-        remember(dark, pitchBlack, accent) {
+        remember(dark, pitchBlack, accent, PmPrefs.theme) {
             val night = dark || pitchBlack
-            if (accent == null) PebblePalette.sage(night, pitchBlack) else PebblePalette.tinted(night, pitchBlack, accent)
+            when (PmPrefs.theme) {
+                "material" -> if (accent == null) PebblePalette.sage(night, pitchBlack) else PebblePalette.tinted(night, pitchBlack, accent)
+                "pitch" -> PmPalette.pitch(accent)
+                "dark" -> PmPalette.dark(accent)
+                "light" -> PmPalette.light(accent)
+                else -> if (night) PmPalette.dark(accent) else PmPalette.light(accent)
+            }
         }
     val scheme = remember(pal) { pal.toColorScheme() }
     val shapes = pebbleShapes()
