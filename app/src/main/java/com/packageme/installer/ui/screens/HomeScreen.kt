@@ -293,7 +293,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun InstallSheet() {
+fun InstallSheet() {
     val groups = InstallerFlow.groups
     val error = InstallerFlow.error
 
@@ -542,7 +542,7 @@ private fun GroupCard(g: JSONObject) {
 
 /** The progress panel: the app icon in a ring, the name, the bar and the stage. */
 @Composable
-private fun ProgressSheet() {
+fun ProgressSheet() {
     val g = InstallerFlow.currentGroup
     val label = g?.optString("label")?.ifEmpty { null } ?: g?.optString("pkg") ?: "Installing"
     val version = g?.optString("versionName") ?: ""
@@ -592,7 +592,7 @@ private fun ProgressSheet() {
 
 /** The result panel: a big tick or cross, the app, and what to do next. */
 @Composable
-private fun ResultSheet(r: JSONObject, onDismiss: () -> Unit) {
+fun ResultSheet(r: JSONObject, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val ok = r.optBoolean("ok")
     val label = r.optString("label").ifEmpty { r.optString("pkg") }
