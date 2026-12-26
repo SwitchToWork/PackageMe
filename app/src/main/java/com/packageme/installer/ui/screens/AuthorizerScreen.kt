@@ -45,6 +45,7 @@ private val MODES =
         Mode("shizuku", "Shizuku", "Shizuku's shell — silent installs without root"),
         Mode("adb", "Wireless debugging", "The app's own adb connection over Wi-Fi"),
         Mode("system", "System installer", "The Android package installer, with its dialog"),
+        Mode("dhizuku", "Dhizuku", "Device-owner delegation — not in this build"),
     )
 
 @Composable
@@ -82,6 +83,7 @@ fun AuthorizerScreen(onBack: () -> Unit, onAdb: () -> Unit = {}) {
                                     "root" -> Icons.Rounded.AdminPanelSettings
                                     "shizuku" -> Icons.Rounded.Bolt
                                     "adb" -> Icons.Rounded.Terminal
+                                    "dhizuku" -> Icons.Rounded.PhoneAndroid
                                     else -> Icons.Rounded.PhoneAndroid
                                 },
                             trailing = {
