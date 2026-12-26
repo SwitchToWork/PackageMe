@@ -288,6 +288,10 @@ fun HomeScreen(
         ProgressSheet()
     }
 
+    if (InstallerFlow.dlActive) {
+        DownloadSheet()
+    }
+
     InstallerFlow.result?.let { r ->
         ResultSheet(r) { InstallerFlow.result = null }
     }
@@ -548,7 +552,17 @@ fun ProgressSheet() {
     val label = g?.optString("label")?.ifEmpty { null } ?: g?.optString("pkg") ?: "Installing"
     val version = g?.optString("versionName") ?: ""
     val icon = remember(label) { decodeDataUrl(g?.optString("icon") ?: "") }
-    val pct = InstallerFlow.pct
+    // The web UI walked the shown value toward the reported one and never let it go back;
+    // the same here, so the bar reads as continuous progress instead of jumping.
+    var shown by remember { mutableStateOf(0) }
+    val target = InstallerFlow.pct.coerceIn(0, 100)
+    if (target > shown) shown = target
+    val animated by androidx.compose.animation.core.animateFloatAsState(
+        shown.toFloat(),
+        androidx.compose.animation.core.tween(220),
+        label = "pct",
+    )
+    val pct = animated.toInt()
 
     PebbleSheet(onDismiss = { }, accent = iconTint(icon)) {
         Column(
@@ -604,6 +618,40 @@ fun ProgressSheet() {
                     maxLines = 1,
                 )
             }
+        }
+    }
+}
+
+/** The old "Downloading…" sheet: a bar, done / total, and a Cancel button. */
+@Composable
+fun DownloadSheet() {
+    PebbleSheet(onDismiss = { }) {
+        Column(
+            Modifier
+                .padding(horizontal = 16.dp)
+                .fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text("Downloading…", style = PebbleType.row.copy(fontSize = 17.sp), color = pebble.ink)
+            Spacer(Modifier.height(14.dp))
+            androidx.compose.material3.LinearProgressIndicator(
+                progress = { (InstallerFlow.dlPct.coerceIn(0, 100)) / 100f },
+                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)),
+                color = pebble.accent,
+                trackColor = pebble.seg,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                if (InstallerFlow.dlTotal > 0) {
+                    "${fmtSize(InstallerFlow.dlDone)} / ${fmtSize(InstallerFlow.dlTotal)}"
+                } else {
+                    fmtSize(InstallerFlow.dlDone)
+                },
+                style = PebbleType.caption,
+                color = pebble.muted,
+            )
+            Spacer(Modifier.height(14.dp))
+            PebbleGhostButton(text = "Cancel", onClick = { InstallerFlow.cancelDownload() })
         }
     }
 }

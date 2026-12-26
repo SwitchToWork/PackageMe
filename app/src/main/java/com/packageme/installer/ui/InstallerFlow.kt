@@ -54,6 +54,38 @@ object InstallerFlow {
     /** The group being installed, so the progress and result panels can show its icon and name. */
     var currentGroup by mutableStateOf<JSONObject?>(null)
 
+    // The old "Downloading…" sheet: a bar, done / total, and a Cancel.
+    var dlActive by mutableStateOf(false)
+    var dlPct by mutableStateOf(0)
+    var dlDone by mutableStateOf(0L)
+    var dlTotal by mutableStateOf(0L)
+    private var dlCancel: com.packageme.installer.Net.Cancel? = null
+
+    fun beginDownload(cancel: com.packageme.installer.Net.Cancel) {
+        dlCancel = cancel
+        dlActive = true
+        dlPct = 0
+        dlDone = 0
+        dlTotal = 0
+    }
+
+    fun downloadProgress(pct: Int, done: Long, total: Long) {
+        dlPct = pct.coerceIn(0, 100)
+        dlDone = done
+        dlTotal = total
+    }
+
+    fun endDownload() {
+        dlActive = false
+        dlCancel = null
+    }
+
+    fun cancelDownload() {
+        dlCancel?.on = true
+        dlCancel = null
+        dlActive = false
+    }
+
     fun dismissSheet() {
         sheetOpen = false
         groups = emptyList()
