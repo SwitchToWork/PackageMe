@@ -36,10 +36,10 @@ object PebbleType {
         @Composable get() = MaterialTheme.typography.bodyLarge.fontFamily
 
     private fun t(
-        size: Int,
+        size: Float,
         weight: FontWeight = FontWeight.Normal,
         tracking: Float = 0f,
-        lineHeight: Int = size + 6,
+        lineHeight: Float = size + 6,
         family: FontFamily? = null,
     ) = TextStyle(
         fontFamily = family,
@@ -51,57 +51,57 @@ object PebbleType {
 
     /** The line above a page title: "Saturday, 5 Dec", "Wall charger · 25 W". */
     val eyebrow: TextStyle
-        @Composable get() = t(14, FontWeight.SemiBold, 0f, 18, family).copy(color = pebble.muted)
+        @Composable get() = t(12.5f, FontWeight.Normal, 0f, 17f, family).copy(color = pebble.muted)
 
     /** A page's name. The largest fixed thing on a page. */
     val title: TextStyle
-        @Composable get() = t(32, FontWeight.Bold, -0.7f, 36, family)
+        @Composable get() = t(34f, FontWeight.Bold, -0.5f, 42f, family)
 
     /** A sheet's name, one step under a page's. */
     val sheetTitle: TextStyle
-        @Composable get() = t(24, FontWeight.Bold, -0.4f, 28, family)
+        @Composable get() = t(22f, FontWeight.Bold, -0.3f, 28f, family)
 
     /** The heading over a group of rows: "Battery alerts". */
     val section: TextStyle
-        @Composable get() = t(19, FontWeight.Bold, -0.2f, 24, family)
+        @Composable get() = t(19f, FontWeight.Bold, -0.2f, 24f, family)
 
     /** A row's name. */
     val row: TextStyle
-        @Composable get() = t(16, FontWeight.SemiBold, -0.1f, 20, family)
+        @Composable get() = t(15f, FontWeight.SemiBold, 0f, 20f, family)
 
     /** The line under a row's name, and every paragraph of body copy. */
     val body: TextStyle
-        @Composable get() = t(14, FontWeight.Normal, 0f, 19, family)
+        @Composable get() = t(13.5f, FontWeight.Normal, 0f, 19f, family)
 
     /** A footnote: what a chart means, where a number came from. */
     val caption: TextStyle
-        @Composable get() = t(13, FontWeight.Normal, 0f, 18, family)
+        @Composable get() = t(12.5f, FontWeight.Normal, 0f, 17f, family)
 
     /** A caption that is a label rather than a sentence. */
     val label: TextStyle
-        @Composable get() = t(13, FontWeight.SemiBold, 0.2f, 17, family)
+        @Composable get() = t(12f, FontWeight.SemiBold, 0.2f, 16f, family)
 
     /** Text inside a pill, chip or segment. */
     val pill: TextStyle
-        @Composable get() = t(14, FontWeight.Bold, 0f, 18, family)
+        @Composable get() = t(12f, FontWeight.SemiBold, 0f, 16f, family)
 
     /** The big number on a hero card: a charge rate, a percentage, a temperature. */
     val number: TextStyle
-        @Composable get() = t(40, FontWeight.Bold, -1.2f, 44, family)
+        @Composable get() = t(40f, FontWeight.Bold, -1.2f, 44f, family)
 
     /** The unit stuck to [number]'s shoulder, set smaller and on the baseline. */
     val unit: TextStyle
-        @Composable get() = t(18, FontWeight.SemiBold, 0f, 22, family)
+        @Composable get() = t(18f, FontWeight.SemiBold, 0f, 22f, family)
 
     /** A number in a stat tile, one step under [number]. */
     val stat: TextStyle
-        @Composable get() = t(22, FontWeight.Bold, -0.4f, 26, family)
+        @Composable get() = t(22f, FontWeight.Bold, -0.4f, 26f, family)
 
     /** A stat tile's name. */
     val statLabel: TextStyle
-        @Composable get() = t(13, FontWeight.Medium, 0f, 17, family)
+        @Composable get() = t(13f, FontWeight.Medium, 0f, 17f, family)
 
     /** A tab's name under the nav bar. */
     val tab: TextStyle
-        @Composable get() = t(11, FontWeight.SemiBold, 0.1f, 14, family)
+        @Composable get() = t(10.5f, FontWeight.SemiBold, 0.1f, 13f, family)
 }
