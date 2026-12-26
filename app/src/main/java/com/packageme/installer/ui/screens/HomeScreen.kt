@@ -77,6 +77,7 @@ fun HomeScreen(
     onAuthorizer: () -> Unit,
     onDebloat: () -> Unit,
     onSettings: () -> Unit,
+    onUpdates: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scroll = rememberScrollState()
@@ -95,6 +96,25 @@ fun HomeScreen(
 
     val auth = Pm.auth
     val hist = Pm.history
+    var update by remember { mutableStateOf<org.json.JSONObject?>(null) }
+
+    // Once at start-up: look for a newer release of the update repository.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (PmPrefs.updAuto) {
+            Thread {
+                try {
+                    val body = com.packageme.installer.Net.getText("https://api.github.com/repos/${PmPrefs.updRepo}/releases?per_page=1")
+                    val arr = org.json.JSONArray(body)
+                    if (arr.length() > 0) {
+                        val r = arr.getJSONObject(0)
+                        val tag = r.optString("tag_name").removePrefix("v")
+                        if (newer(tag, "1.7.111")) update = r
+                    }
+                } catch (t: Throwable) {
+                }
+            }.start()
+        }
+    }
 
     PebblePage {
         Box(Modifier.fillMaxSize()) {
@@ -113,6 +133,18 @@ fun HomeScreen(
                         .padding(horizontal = PebbleDim.gutter)
                         .padding(bottom = 230.dp),
                 ) {
+                update?.let { r ->
+                    PebbleCard {
+                        Column(Modifier.padding(PebbleDim.cardPad)) {
+                            Text("Update available", style = PebbleType.label, color = pebble.accentDeep)
+                            Text(r.optString("name", r.optString("tag_name")), style = PebbleType.row, color = pebble.ink)
+                            Spacer(Modifier.height(8.dp))
+                            PebblePill(text = "What is new", onClick = onUpdates)
+                        }
+                    }
+                    Spacer(Modifier.height(PebbleDim.groupGap))
+                }
+
                 PebbleCard {
                     Column(Modifier.padding(PebbleDim.cardPad)) {
                         Text("Install apps", style = PebbleType.sheetTitle, color = pebble.ink)
@@ -606,4 +638,16 @@ private fun ResultSheet(r: JSONObject, onDismiss: () -> Unit) {
             }
         }
     }
+}
+
+/** True when [a] is a newer version than [b] (dot-separated numbers). */
+private fun newer(a: String, b: String): Boolean {
+    val x = a.split(".").mapNotNull { it.toIntOrNull() }
+    val y = b.split(".").mapNotNull { it.toIntOrNull() }
+    for (i in 0 until maxOf(x.size, y.size)) {
+        val p = x.getOrElse(i) { 0 }
+        val q = y.getOrElse(i) { 0 }
+        if (p != q) return p > q
+    }
+    return false
 }

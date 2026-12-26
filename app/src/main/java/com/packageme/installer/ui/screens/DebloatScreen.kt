@@ -43,7 +43,23 @@ import com.packageme.installer.ui.theme.pebble
 import org.json.JSONArray
 import org.json.JSONObject
 
-private val CATEGORIES = listOf("R" to "Recommended", "A" to "Advanced", "E" to "Expert", "U" to "Unsafe")
+private val CATEGORIES = listOf("R" to "Recommended", "A" to "Advanced", "E" to "Expert", "U" to "Unsafe", "saved" to "Saved", "removed" to "Removed")
+
+private fun readSaved(context: android.content.Context): List<String> {
+    val raw = context.getSharedPreferences("pm_ui", android.content.Context.MODE_PRIVATE).getString("dlSaved", null) ?: return emptyList()
+    return try {
+        val arr = JSONArray(raw)
+        (0 until arr.length()).map { arr.getString(it) }
+    } catch (t: Throwable) {
+        emptyList()
+    }
+}
+
+private fun writeSaved(context: android.content.Context, list: List<String>) {
+    val arr = JSONArray()
+    list.forEach { arr.put(it) }
+    context.getSharedPreferences("pm_ui", android.content.Context.MODE_PRIVATE).edit().putString("dlSaved", arr.toString()).apply()
+}
 
 @Composable
 fun DebloatScreen(onBack: () -> Unit) {
@@ -54,6 +70,7 @@ fun DebloatScreen(onBack: () -> Unit) {
     var open by remember { mutableStateOf<JSONObject?>(null) }
     var refreshing by remember { mutableStateOf(false) }
     var reload by remember { mutableStateOf(0) }
+    var saved by remember { mutableStateOf(readSaved(context)) }
 
     LaunchedEffect(reload) {
         rows =
@@ -68,11 +85,17 @@ fun DebloatScreen(onBack: () -> Unit) {
 
     val all = rows
     val list =
-        remember(all, query, category) {
+        remember(all, query, category, saved) {
             (all ?: emptyList()).filter { o ->
                 val q = query.trim().lowercase()
-                (q.isEmpty() || o.optString("label").lowercase().contains(q) || o.optString("pkg").lowercase().contains(q)) &&
-                    (o.optString("r").isEmpty() || o.optString("r") == category)
+                val pkg = o.optString("pkg")
+                val catOk =
+                    when (category) {
+                        "saved" -> pkg in saved
+                        "removed" -> !o.optBoolean("on")
+                        else -> o.optString("r") == category
+                    }
+                (q.isEmpty() || o.optString("label").lowercase().contains(q) || pkg.lowercase().contains(q)) && catOk
             }
         }
 
@@ -152,12 +175,22 @@ fun DebloatScreen(onBack: () -> Unit) {
     }
 
     open?.let { o ->
-        DebloatSheet(o) { open = null }
+        val pkg = o.optString("pkg")
+        DebloatSheet(
+            o = o,
+            saved = pkg in saved,
+            onToggleSave = {
+                val next = if (pkg in saved) saved - pkg else saved + pkg
+                saved = next
+                writeSaved(context, next)
+            },
+            onDismiss = { open = null },
+        )
     }
 }
 
 @Composable
-private fun DebloatSheet(o: JSONObject, onDismiss: () -> Unit) {
+private fun DebloatSheet(o: JSONObject, saved: Boolean, onToggleSave: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val pkg = o.optString("pkg")
     val installed = o.optBoolean("on")
@@ -174,6 +207,12 @@ private fun DebloatSheet(o: JSONObject, onDismiss: () -> Unit) {
                 }
                 Spacer(Modifier.height(10.dp))
             }
+            PebblePill(
+                text = if (saved) "Saved" else "Save for later",
+                selected = saved,
+                onClick = onToggleSave,
+            )
+            Spacer(Modifier.height(10.dp))
             PebblePrimaryButton(
                 text = if (busy) "Working…" else if (installed) "Remove for this user" else "Restore",
                 enabled = !busy,

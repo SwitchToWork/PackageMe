@@ -23,12 +23,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.packageme.installer.Extras
 import com.packageme.installer.MainActivity
+import com.packageme.installer.Installer
 import com.packageme.installer.Preferred
 import com.packageme.installer.Shell
 import com.packageme.installer.ui.Pm
+import com.packageme.installer.ui.PmPrefs
 import com.packageme.installer.ui.pebble.PebbleBadge
 import com.packageme.installer.ui.pebble.PebbleCard
 import com.packageme.installer.ui.pebble.PebbleDim
+import com.packageme.installer.ui.pebble.PebbleDivider
 import com.packageme.installer.ui.pebble.PebbleGroup
 import com.packageme.installer.ui.pebble.PebbleNavRow
 import com.packageme.installer.ui.pebble.PebblePage
@@ -38,6 +41,7 @@ import com.packageme.installer.ui.pebble.PebbleTone
 import com.packageme.installer.ui.theme.PebbleType
 import com.packageme.installer.ui.theme.pebble
 import org.json.JSONObject
+import java.io.File
 
 /** System integration: the installer module, the default-handler switch and the root bypasses. */
 @Composable
@@ -47,6 +51,7 @@ fun SystemScreen(onBack: () -> Unit) {
     var verifier by remember { mutableStateOf(false) }
     var hiddenApi by remember { mutableStateOf(false) }
     var blocklist by remember { mutableStateOf(false) }
+    var hook by remember { mutableStateOf(JSONObject(PmPrefs.hookCfg.ifEmpty { "{}" })) }
 
     LaunchedEffect(Unit) {
         state =
@@ -172,6 +177,37 @@ fun SystemScreen(onBack: () -> Unit) {
                 }
 
                 Spacer(Modifier.height(PebbleDim.groupGap))
+
+                PebbleGroup(
+                    header = "Core Patch",
+                    footer = "Enable this module in LSPosed and scope it to System Framework, then reboot. These change how the system verifies packages — leave them off unless a specific install is being refused.",
+                ) {
+                    PebbleToggleRow(
+                        icon = Icons.Rounded.Extension,
+                        title = "Enable Core Patch",
+                        subtitle = "Turn the bypasses on at all",
+                        checked = hook.optBoolean("master", false),
+                        onCheckedChange = { on ->
+                            hook = JSONObject(hook.toString()).put("master", on)
+                            saveHook(context, hook)
+                        },
+                    )
+                    CP_KEYS.forEach { (key, title, sub) ->
+                        PebbleDivider(startInset = PebbleDim.cardPad)
+                        PebbleToggleRow(
+                            icon = Icons.Rounded.Bolt,
+                            title = title,
+                            subtitle = sub,
+                            checked = hook.optBoolean(key, false),
+                            onCheckedChange = { on ->
+                                hook = JSONObject(hook.toString()).put(key, on)
+                                saveHook(context, hook)
+                            },
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(PebbleDim.groupGap))
                 Text(
                     "Root, Shizuku and Wireless debugging install silently, replace system apps, set the install source, allow downgrades and copy OBB data.",
                     style = PebbleType.caption,
@@ -180,4 +216,44 @@ fun SystemScreen(onBack: () -> Unit) {
             }
         }
     }
+}
+
+private val CP_KEYS =
+    listOf(
+        Triple("downgrade", "Bypass downgrade", "Install an older version over a newer one"),
+        Triple("verification", "Bypass verification", "Install APKs with an invalid or modified signature"),
+        Triple("digest", "Bypass digest", "Reinstall an app that is signed differently"),
+        Triple("verificationAgent", "Disable the verification agent", "For example Google Play Protect"),
+        Triple("blocklist", "Bypass the installation blocklist", "Devices that refuse some packages"),
+        Triple("exactSignature", "Bypass exact signature match", "Let split APKs use different signatures"),
+        Triple("minSdk", "Bypass the minimum SDK check", "Install packages built for a very old Android"),
+        Triple("previousSignatures", "Use previous signatures", "Treat the installed app’s signature as the one to match"),
+        Triple("sharedUser", "Bypass shared user verification", "Packages sharing a user id may be signed differently"),
+        Triple("hiddenApis", "Allow hidden APIs for system apps", "System apps without the platform signature may use them"),
+    )
+
+/** Stores the Core Patch switches where the hook in system_server can read them. */
+private fun saveHook(context: android.content.Context, cfg: JSONObject) {
+    PmPrefs.updateHookCfg(cfg.toString())
+    Thread {
+        try {
+            val tmp = File(context.cacheDir, "hook.json")
+            tmp.writeText(cfg.toString())
+            val l = if (Shell.rootAvailable(true)) Shell.root() else null
+            if (l == null) {
+                Pm.toast("Core Patch needs root to store its switches")
+                return@Thread
+            }
+            val cmd =
+                "mkdir -p /data/adb/packageme && cp " + Installer.q(tmp.absolutePath) +
+                    " /data/adb/packageme/hook.json && chmod 644 /data/adb/packageme/hook.json"
+            val r = Shell.run(l, cmd, null, null)
+            Pm.toast(
+                if (r.ok()) "Core Patch settings saved — reboot or reinstall to apply"
+                else "Could not save the settings: ${r.out}",
+            )
+        } catch (t: Throwable) {
+            Pm.toast("Could not save the settings: ${t.message}")
+        }
+    }.start()
 }

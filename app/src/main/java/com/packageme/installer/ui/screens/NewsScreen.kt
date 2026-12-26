@@ -1,9 +1,12 @@
 package com.packageme.installer.ui.screens
 
+import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,8 +17,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import org.json.JSONArray
 import com.packageme.installer.ui.pebble.PebbleBadge
+import com.packageme.installer.ui.pebble.PebblePill
 import com.packageme.installer.ui.pebble.PebbleCard
 import com.packageme.installer.ui.pebble.PebbleDim
 import com.packageme.installer.ui.pebble.PebblePage
@@ -48,9 +54,27 @@ val ANNOUNCEMENTS =
         Announcement("157", "NEW", "2026-11-11", "Updates from GitHub", "The app checks SwitchToWork/PackageMe at start-up and offers a newer release on the Install page, with its notes shown in full."),
     )
 
+private fun readSeen(context: Context): Set<String> {
+    val raw = context.getSharedPreferences("pm_ui", Context.MODE_PRIVATE).getString("annSeen", null) ?: return emptySet()
+    return try {
+        val arr = JSONArray(raw)
+        (0 until arr.length()).map { arr.getString(it) }.toSet()
+    } catch (t: Throwable) {
+        emptySet()
+    }
+}
+
+private fun writeSeen(context: Context, ids: Set<String>) {
+    val arr = JSONArray()
+    ids.forEach { arr.put(it) }
+    context.getSharedPreferences("pm_ui", Context.MODE_PRIVATE).edit().putString("annSeen", arr.toString()).apply()
+}
+
 @Composable
 fun NewsScreen(onFame: () -> Unit) {
+    val context = LocalContext.current
     var tab by remember { mutableStateOf(0) }
+    var seen by remember { mutableStateOf(readSeen(context)) }
     PebblePage {
         Column(Modifier.fillMaxSize()) {
             PebbleTopBar(title = "News", eyebrow = "What is new in PackageMe")
@@ -61,6 +85,17 @@ fun NewsScreen(onFame: () -> Unit) {
                     onSelect = {
                         tab = it
                         if (it == 1) onFame()
+                    },
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.padding(horizontal = PebbleDim.gutter)) {
+                val unread = ANNOUNCEMENTS.count { it.id !in seen }
+                PebblePill(
+                    text = if (unread == 0) "All read" else "Mark all as read ($unread)",
+                    onClick = {
+                        seen = ANNOUNCEMENTS.map { it.id }.toSet()
+                        writeSeen(context, seen)
                     },
                 )
             }
@@ -77,14 +112,20 @@ fun NewsScreen(onFame: () -> Unit) {
                     Column(Modifier.padding(vertical = 6.dp)) {
                         PebbleCard {
                             Column(Modifier.padding(PebbleDim.cardPad)) {
-                                PebbleBadge(
-                                    text = a.tag,
-                                    tone = when (a.tag) {
-                                        "FIX" -> PebbleTone.Warn
-                                        "FASTER" -> PebbleTone.Accent
-                                        else -> PebbleTone.Ok
-                                    },
-                                )
+                                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    PebbleBadge(
+                                        text = a.tag,
+                                        tone = when (a.tag) {
+                                            "FIX" -> PebbleTone.Warn
+                                            "FASTER" -> PebbleTone.Accent
+                                            else -> PebbleTone.Ok
+                                        },
+                                    )
+                                    if (a.id !in seen) {
+                                        Spacer(Modifier.width(6.dp))
+                                        PebbleBadge(text = "New", tone = PebbleTone.Accent)
+                                    }
+                                }
                                 Spacer(Modifier.height(10.dp))
                                 Text(a.title, style = PebbleType.row, color = pebble.ink)
                                 Text(a.date, style = PebbleType.caption, color = pebble.muted)

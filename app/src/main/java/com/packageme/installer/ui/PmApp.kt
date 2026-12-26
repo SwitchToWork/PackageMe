@@ -178,6 +178,7 @@ fun PmApp() {
                         onAuthorizer = { go(PmScreen.Authorizer) },
                         onDebloat = { go(PmScreen.Debloat) },
                         onSettings = { go(PmScreen.Settings) },
+                        onUpdates = { go(PmScreen.Updates) },
                     )
                     PmScreen.Apps -> AppsScreen(onDebloat = { go(PmScreen.Debloat) })
                     PmScreen.History -> HistoryScreen()
