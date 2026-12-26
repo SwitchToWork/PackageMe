@@ -1,12 +1,14 @@
 <div align="center">
 
-<img src="docs/screenshots/home.png" width="180" alt="PackageMe" />
-
 # PackageMe
 
-**APK · APKS · APKM · XAPK · ZIP — a quiet, fast package installer for Android.**
+**A lightweight package installer for Android — small, fast, and free of the usual clutter.**
 
-Root · Shizuku · System · Android 8+
+It opens APK, APKS, APKM, XAPK and ZIP files, installs them silently through Root, Shizuku, wireless
+debugging or the system installer, and stays out of the way while it does. No ads, no analytics, no
+account — just the install, a debloater, and the few tools you actually reach for.
+
+Root · Shizuku · Wireless debugging · System · Android 8+
 
 </div>
 
@@ -16,11 +18,11 @@ Root · Shizuku · System · Android 8+
 
 | Install | Install sheet | Apps |
 |:--:|:--:|:--:|
-| <img src="docs/screenshots/home.png" width="200"> | <img src="docs/screenshots/install.png" width="200"> | <img src="docs/screenshots/apps.png" width="200"> |
+| <img src="screenshots/home.png" width="200"> | <img src="screenshots/install.png" width="200"> | <img src="screenshots/apps.png" width="200"> |
 
 | Debloater | Settings | About |
 |:--:|:--:|:--:|
-| <img src="docs/screenshots/debloater.png" width="200"> | <img src="docs/screenshots/settings.png" width="200"> | <img src="docs/screenshots/about.png" width="200"> |
+| <img src="screenshots/debloater.png" width="200"> | <img src="screenshots/settings.png" width="200"> | <img src="screenshots/about.png" width="200"> |
 
 ---
 
@@ -28,7 +30,7 @@ Root · Shizuku · System · Android 8+
 
 **Install**
 - APK, APKS, APKM, XAPK and ZIP — split APKs and OBB are handled
-- Root, Shizuku, **wireless debugging (adb)** or the system installer — no root needed for silent installs
+- Root, Shizuku, wireless debugging (adb) or the system installer, with named profiles
 - Install from a link, from any app, or from a file
 - Signature check, downgrade, test-only and low-SDK bypass
 - Silent installs in the background with a progress notification
@@ -40,6 +42,10 @@ Root · Shizuku · System · Android 8+
 - Open, share APK, back up APKs, permissions, signature, freeze, clear data, clone
 - Install any app as a dual (clone) beside the original
 - History of everything the installer did, with logs
+
+**Security**
+- Offline virus scan with ClamAV's free signature database — no key, no quota, works without a connection
+- Hashes the APK and every file inside it; optional MalwareBazaar, Team Cymru, CIRCL and VirusTotal lookups
 
 **Debloat**
 - The Universal Android Debloater list, bundled and updatable
@@ -56,7 +62,7 @@ Root · Shizuku · System · Android 8+
 ## Install
 
 1. Install `PackageMe-<version>.apk`.
-2. Open **Settings → Authorizer** and pick **Root**, **Shizuku** or **System**.
+2. Open **Settings → Authorizer** and pick **Root**, **Shizuku**, **Wireless debugging** or **System**.
 3. For silent installs without root, flash `PackageMe-<version>-module.zip` in Magisk / KernelSU.
 
 ---

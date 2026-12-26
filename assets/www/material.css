@@ -1,0 +1,252 @@
+/* ============================================================================
+   PackageMe — Material 3 Expressive
+   Ported from InstallerX (ixapp/assets/www/app.css, section "Material 3
+   Expressive — sage surfaces, white cards, pill controls") onto the
+   PackageMe component set.
+
+   Everything is scoped to body.material, so the Light / Dark / Pitch themes are
+   untouched. The sage accent lives on html[data-accent="sage"] so the Accent
+   row keeps working inside this theme too.
+   ========================================================================== */
+
+/* ---- accent: the Material sage ---- */
+html[data-accent="sage"]{ --accent:#4C6B2F; --accentD:#3F5A22;
+  --glow:rgba(76,107,47,.26); --glow2:rgba(76,107,47,.12) }
+
+/* ---- tokens ---- */
+body.material{
+  --bg:#E9EDE2; --card:#FFFFFF; --card2:#FFFFFF; --text:#1D2A17; --text2:#5C6B55; --text3:#6B7A62;
+  --divider:#E6EADD; --chip:#EFF2E8; --seg:#E2E7D8;
+  --ok:#4C7A2B; --danger:#B4402C; --warn:#C08A1E; --purple:#6B5B8A;
+  --accentText:#FFFFFF;
+  --navbg:rgba(255,255,255,.88); --navborder:rgba(29,42,23,.07); --navshadow:rgba(29,42,23,.12);
+  --glow2:rgba(76,107,47,.12);
+  background:var(--bg); color:var(--text);
+}
+
+/* ---- surfaces ---- */
+body.material .card{
+  background:#fff;border:none;border-radius:30px;
+  box-shadow:0 1px 2px rgba(29,42,23,.05),0 8px 24px rgba(29,42,23,.06)}
+body.material .card:active{transform:scale(.985);box-shadow:0 1px 2px rgba(29,42,23,.05),0 10px 30px rgba(29,42,23,.10)}
+body.material .card.list{padding:6px 0}
+body.material .lrow{border-bottom:1px solid #E6EADD}
+body.material .lrow:last-child{border-bottom:none}
+body.material .lrow:active{background:#F4F7EE;box-shadow:inset 0 0 20px var(--glow2)}
+body.material .lrow .ltitle{font-weight:700}
+body.material .lrow.sep{border-top:1px solid #E6EADD}
+body.material .sect{color:#5C6B55;letter-spacing:.02em;font-weight:700}
+body.material .sub-h{color:#5C6B55;letter-spacing:.06em}
+body.material h1{font-weight:800;letter-spacing:-.9px}
+body.material #pagehead{padding-top:20px}
+body.material .sheetcard{background:#fff;border-radius:34px 34px 0 0;box-shadow:0 -10px 40px rgba(29,42,23,.14)}
+body.material .sheethead b{font-weight:800}
+body.material #sheet{background:rgba(29,42,23,.42)}
+body.overlay #sheet{background:rgba(0,0,0,.5)!important}
+body.material #login{background:#E9EDE2}
+
+/* ---- typography & inline colour ---- */
+body.material .dim,body.material .lsub,body.material .tiny{color:#5C6B55}
+body.material a{color:var(--accent)}
+
+/* ---- buttons ---- */
+body.material .btn{border-radius:999px;font-weight:700}
+body.material .btn.primary{background:var(--accentD,#3F5A22);color:#fff;box-shadow:0 6px 18px var(--glow,rgba(63,90,34,.28))}
+body.material .btn.primary:active{box-shadow:0 0 26px var(--glow,rgba(63,90,34,.34))}
+body.material .btn.ghost{background:var(--accentSoft,#EDF1E6);color:var(--accentD,#3F5A22);border:1px solid var(--accentLine,#D8E0CC)}
+body.material .btn.ghost:hover,body.material .btn.danger:hover{filter:brightness(.96)}
+body.material .btn.danger{background:#F7DCD6;color:#8E3324}
+body.material .btn.follow.on,body.material .actionrow .btn.on{background:var(--accentD);color:#fff;box-shadow:0 4px 14px rgba(63,90,34,.26)}
+body.material .iconbtn{color:#3F5A22}
+body.material .iconbtn:active{background:#E7EDDD;box-shadow:0 0 12px var(--glow)}
+body.material .pinbtn{color:#6B7A62}
+body.material .pinbtn.pinned{color:var(--accentD);filter:none}
+body.material #backBig,body.material #backApp{background:rgba(255,255,255,.88);border:1px solid rgba(29,42,23,.07);box-shadow:0 6px 22px rgba(29,42,23,.12);color:#3F5A22}
+body.material.navglow #backBig,body.material.navglow #backApp{box-shadow:0 6px 22px rgba(29,42,23,.12),0 0 26px var(--glow)}
+
+/* ---- segmented control ---- */
+body.material .seg{background:#E2E7D8;border-radius:999px;padding:4px}
+body.material .segb{border-radius:999px;font-weight:700;color:#5C6B55}
+body.material .segb.on{background:#fff;color:#3F5A22;box-shadow:0 1px 5px rgba(29,42,23,.12)}
+body.material .segb:hover{color:#3F5A22}
+
+/* ---- chips, labels, pills ---- */
+body.material .chip{border-radius:999px;background:var(--accentSoft,#EFF2E8);color:var(--accentD,#3F5A22);font-weight:700}
+body.material .chip.ok{background:var(--accentSoft,#DDEBCB);color:var(--accentD,#3F5A22)}
+body.material .chip.bad,body.material .chip.del{background:#F7DCD6;color:#8E3324}
+body.material .chip.warn{background:#F6E7C4;color:#7A5A10}
+body.material .chip.pr{background:#EDF1E6;color:#3F5A22}
+body.material .chip.closed{background:#E6EADD;color:#5C6B55}
+body.material .chip.add,body.material .chip.more{background:#EDF1E6;color:#3F5A22}
+body.material .lend .chip,body.material .lrow .chip{background:#EDF1E6;color:#3F5A22}
+body.material .branchchip{background:#EDF1E6;color:#3F5A22;border-radius:999px}
+body.material .fchip{background:#EFF2E8;color:#3F5A22;border-radius:999px}
+body.material .fchip.on{background:#DDEBCB;border-color:#B9D69B;color:#3F5A22}
+body.material .fchip.clear{border-style:dashed;border-color:#C6CFBB;color:#5C6B55}
+body.material .lblpickb{background:#EFF2E8;border-color:transparent;color:#3F5A22;border-radius:999px}
+body.material .lblpickb.on{background:#DDEBCB;border-color:#B9D69B;color:#3F5A22}
+body.material .lblpickb.on::after{content:' \2713';color:#3F5A22}
+body.material .react{background:#EFF2E8;border-color:transparent;color:#3F5A22;border-radius:999px}
+body.material .react.on{background:#DDEBCB;border-color:#B9D69B;color:#3F5A22}
+body.material .ntchip{background:#EDF1E6;color:#3F5A22}
+body.material .branchchip svg,body.material .fchip svg{color:#5C6B55}
+
+/* ---- switches, radios, checks ---- */
+body.material .switch{background:#DCE3D2;box-shadow:none}
+body.material .switch.on{background:var(--accentD);box-shadow:0 0 14px rgba(76,107,47,.30)}
+body.material .radio{border-color:#9AA98C;opacity:1}
+body.material .lrow.sel .radio,body.material .setrow.sel .radio{border-color:var(--accentD);box-shadow:none}
+body.material .lrow.sel .radio::after,body.material .setrow.sel .radio::after{background:var(--accentD)}
+body.material .selbox{border-color:#C6CFBB;background:#fff;border-radius:999px}
+body.material .selbox.on{background:var(--accentD);border-color:var(--accentD);color:#fff}
+body.material .ck{color:var(--accentD)}
+
+/* ---- fields ---- */
+body.material .fld,body.material .inp,body.material .keybox,body.material .replyta,body.material .fin{
+  background:#fff;border-radius:999px;box-shadow:inset 0 0 0 1px #E1E6D8}
+body.material .fld:focus,body.material .inp:focus,body.material .replyta:focus{box-shadow:inset 0 0 0 1px #B9D69B,0 0 18px rgba(76,107,47,.16)}
+body.material .keybox,body.material .fin{border-radius:22px}
+body.material .searchbar,body.material .sortrow .sortfind{background:#fff;box-shadow:0 1px 2px rgba(29,42,23,.05),0 8px 24px rgba(29,42,23,.06);border-radius:999px}
+body.material .search,body.material input,body.material .fld{border-radius:999px}
+body.material .fldlabel{color:#5C6B55}
+
+/* ---- navigation ---- */
+body.material #navbar{--navpill:#DDEBCB;--navptext:#3F5A22;
+  background:rgba(255,255,255,.9);border:1px solid rgba(29,42,23,.06);box-shadow:0 10px 34px rgba(29,42,23,.14)}
+body.material .navbtn{color:#6B7A62}
+body.material .navbtn.active{background:#DDEBCB;color:#3F5A22;box-shadow:0 3px 10px rgba(29,42,23,.10)}
+body.material #appbar{background:#E9EDE2;box-shadow:0 1px 0 #E6EADD}
+body.material #budgetChip{background:#fff;border-color:transparent;color:#3F5A22;box-shadow:0 4px 14px rgba(29,42,23,.12)}
+body.material #toTop{background:#fff;border-color:transparent;color:#3F5A22;box-shadow:0 8px 24px rgba(29,42,23,.16)}
+
+/* ---- avatars & app icons ---- */
+body.material .avatar,body.material .appico,body.material .pav,body.material .cav{
+  border-radius:999px;background:#F2F5EC;color:#5C6B55}
+body.material .appico img,body.material .avatar img{border-radius:inherit}
+body.material .imgfallback,body.material .rcavatar{background:#F2F5EC;color:#5C6B55}
+
+/* ---- progress ---- */
+body.material .bar,body.material .upbar,body.material .hbar-track,body.material .cbar,
+body.material .conbar,body.material .bmbar,body.material #limitBar{background:#E2E7D8}
+body.material .bar span,body.material .upbar i,body.material .hbar-track span,body.material .cbar span,
+body.material .conbar i,body.material .bmbar i,body.material #limitBar b{background:var(--accentD);box-shadow:0 0 14px rgba(76,107,47,.24)}
+body.material .progwrap .bar span{box-shadow:0 0 12px rgba(76,107,47,.24)}
+body.material .spinner{border-color:#E2E7D8;border-top-color:var(--accentD);filter:none}
+body.material .donut circle{stroke-linecap:round}
+body.material .pstat{background:#F2F5EC;border-radius:24px}
+body.material .pstat b,body.material .bstat b{color:#1D2A17}
+body.material .bigstats{border-top:1px solid #E6EADD}
+body.material .statrow{padding:16px 6px}
+
+/* ---- charts ---- */
+body.material .heatcell{background:#E6EADD;border-radius:3px}
+body.material .heatcell.l1,body.material .heatcell.l2,body.material .heatcell.l3,body.material .heatcell.l4{background:var(--accentD)}
+body.material .daybar span,body.material .trendcol i{background:var(--accentD)}
+body.material .accentdot.on{border-color:#3F5A22;box-shadow:0 0 14px rgba(76,107,47,.22)}
+body.material .daybar.cur span{box-shadow:0 0 12px rgba(76,107,47,.28)}
+body.material .heatlegend .heatcell{background:#E6EADD}
+
+/* ---- splash, logo, hero ---- */
+body.material .logo,body.material .hero .hlogo{background:linear-gradient(135deg,#4C6B2F,#3F5A22);box-shadow:0 10px 26px rgba(63,90,34,.28);animation:none}
+body.material .hero h2{letter-spacing:-.4px}
+
+/* ---- dialogs, sheets, toasts ---- */
+body.material .toast{background:#3F5A22;color:#fff;box-shadow:0 6px 20px rgba(29,42,23,.28)}
+body.material .sheetbtns .btn.ghost{background:var(--accentSoft,#EDF1E6);color:var(--accentD,#3F5A22);border:1px solid var(--accentLine,#D8E0CC)}
+body.material .warnbox{background:#F6E7C4;color:#5A4410}
+body.material .warnbox.bad{background:#F7DCD6;color:#7E2C1F}
+body.material .hintbox{color:#5C6B55}
+body.material .statebig.ok{background:#DDEBCB;color:#3F5A22}
+body.material .statebig.bad{background:#F7DCD6;color:#8E3324}
+body.material .dot{background:#9AA98C;opacity:1}
+body.material .dot.ok{background:#5A8A2B;box-shadow:none}
+body.material .dot.bad{background:#B4402C}
+body.material .dot.warn{background:#C08A1E}
+
+/* ---- code, logs, diffs, markdown ---- */
+body.material pre.logbox{background:#F2F5EC;color:#41503A;border-radius:22px}
+body.material .codewrap,body.material .editwrap,body.material .editarea,body.material .patchpre{background:#F7F9F2}
+body.material .coderow .ln,body.material .editwrap .codeln{color:#7D8C70;border-right-color:#E6EADD}
+body.material .pline.add{background:rgba(76,122,43,.12)}
+body.material .pline.del{background:rgba(180,64,44,.10)}
+body.material .md pre{background:#F2F5EC}
+body.material .md code{background:#F2F5EC;color:#3F5A22}
+body.material .md blockquote{border-left-color:#B9D69B;color:#5C6B55}
+body.material .md th,.material .md td{border-color:#E6EADD}
+body.material .md h1,body.material .md h2{border-bottom-color:#E6EADD}
+
+/* ---- event / activity icons ---- */
+body.material .eicon{background:#EDF1E6;color:#3F5A22}
+body.material .eicon.push,body.material .eicon.pr,body.material .eicon.comment{background:#EDF1E6;color:#3F5A22}
+body.material .eicon.create,body.material .eicon.issue{background:#DDEBCB;color:#3F5A22}
+body.material .eicon.star{background:#F6E7C4;color:#8A6412}
+body.material .eicon.fork{background:#EDE8F3;color:#5B4C7A}
+body.material .eicon.tag{background:#F6E7C4;color:#8A6412}
+body.material .eicon.user{background:#F2F5EC;color:#5C6B55}
+
+/* ---- selection, sticky action bars, steps ---- */
+body.material .selbar{background:#fff;border:1px solid #E6EADD;box-shadow:0 8px 26px rgba(29,42,23,.14)}
+body.material .seldel{color:#8E3324}
+body.material .sortrow .sortbtn{background:#EFF2E8;color:#3F5A22;border-radius:999px}
+body.material .stepi.ok{color:#5A8A2B}
+body.material .stepi.bad{color:#B4402C}
+body.material .stepn{color:#5C6B55}
+body.material .setrow:hover{background:#F4F7EE}
+body.material .setic,body.material .gico,body.material .wkic{background:#EDF1E6;color:#3F5A22;border-radius:999px}
+body.material .setrow.found{background:#DDEBCB}
+body.material .rowmenu{color:#5C6B55}
+
+/* ---- theme picker (ported from InstallerX) ---- */
+.themegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:2px 0 6px}
+.themecard{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:20px;background:var(--chip);
+  border:2px solid transparent;transition:border-color .18s,transform .16s cubic-bezier(.2,1.4,.35,1);text-align:left}
+.themecard:active{transform:scale(.96)}
+.themecard.on{border-color:var(--accent)}
+.themecard .dots{display:flex;gap:4px}
+.themecard .dots i{width:14px;height:14px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.09)}
+.themecard b{font-size:12.5px;font-weight:700;color:var(--text)}
+body.material .themecard{background:#F2F5EC;border-radius:22px}
+body.material .themecard.on{border-color:var(--accentD);background:#fff;box-shadow:0 4px 16px rgba(29,42,23,.10)}
+
+/* ---- clone ---- */
+body.material .clone-note{color:#5C6B55}
+body.material .clone-note b{color:#1D2A17}
+body.material .pathrow{background:#F2F5EC}
+body.material .path{color:#5C6B55}
+body.material .kv{border-bottom-color:#E6EADD}
+body.material .kv span:first-child{color:#5C6B55}
+
+body.material .hlogo.pm{background:none!important;box-shadow:none!important;animation:none!important}
+
+/* centre card inside the Material theme */
+body.material.centercard .sheetcard{border-radius:34px!important;box-shadow:0 24px 70px rgba(29,42,23,.34)!important}
+
+/* ============================================================================
+   The install panel takes the colour of the app being installed.
+   tintApply() in app.js adds .tinted to the sheet card and sets --accent, --accentD, --accentSoft,
+   --accentLine and --accentInk on it. Everything below only exists to catch the places that were
+   pinned to a fixed green, so no tag, button, tick or icon keeps the theme's own colour in this panel.
+   ========================================================================== */
+.sheetcard.tinted .chip.ok,
+.sheetcard.tinted .chip.pr,
+.sheetcard.tinted .chip.add,
+.sheetcard.tinted .chip.more{background:var(--accentSoft);color:var(--accentInk)}
+.sheetcard.tinted .statebig.ok{background:var(--accentSoft);color:var(--accentInk)}
+.sheetcard.tinted .btn.primary{color:var(--accentText,#fff)}
+
+body.material .sheetcard.tinted .chip,
+body.material .sheetcard.tinted .chip.ok,
+body.material .sheetcard.tinted .chip.pr,
+body.material .sheetcard.tinted .chip.add,
+body.material .sheetcard.tinted .chip.more,
+body.material .sheetcard.tinted .lrow .chip,
+body.material .sheetcard.tinted .lend .chip{background:var(--accentSoft);color:var(--accentInk)}
+body.material .sheetcard.tinted .btn.primary{background:var(--accentD);color:var(--accentText,#fff);box-shadow:0 6px 18px var(--glow)}
+body.material .sheetcard.tinted .btn.ghost,
+body.material .sheetcard.tinted .sheetbtns .btn.ghost{background:var(--accentSoft);color:var(--accentInk);border-color:var(--accentLine)}
+body.material .sheetcard.tinted .iconbtn,
+body.material .sheetcard.tinted .ck{color:var(--accentInk)}
+body.material .sheetcard.tinted .statebig.ok{background:var(--accentSoft);color:var(--accentInk)}
+body.material .sheetcard.tinted .setic,
+body.material .sheetcard.tinted .gico{background:var(--accentSoft);color:var(--accentInk)}
+body.material .warnbox.ok{background:#DDEBD3;color:#27431A}

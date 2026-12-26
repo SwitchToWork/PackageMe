@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#F2F2F2</item>
+        <item name="android:navigationBarColor">#F2F2F2</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">#F2F2F2</item>
+    </style>
+    <!-- Floating window used when a package is shared with / opened by PackageMe -->
+    <style name="OverlayTheme" parent="@style/OverlayThemeBase" />
+    <style name="OverlayThemeBase" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowCloseOnTouchOutside">false</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowAnimationStyle">@style/OverlayAnim</item>
+    </style>
+    <style name="OverlayAnim">
+        <item name="android:activityOpenEnterAnimation">@anim/overlay_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/overlay_in</item>
+        <item name="android:activityCloseEnterAnimation">@anim/overlay_out</item>
+        <item name="android:activityCloseExitAnimation">@anim/overlay_out</item>
+        <item name="android:windowEnterAnimation">@anim/overlay_in</item>
+        <item name="android:windowExitAnimation">@anim/overlay_out</item>
+    </style>
+</resources>

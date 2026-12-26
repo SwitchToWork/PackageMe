@@ -1,0 +1,6 @@
+id=Package_Me
+name=Package Me
+version=1.7.45
+versionCode=170
+author=BonkerUnkil
+description=Substitua o Instalador padrão pelo PackageMe v1.7.45 - GooglePackageInstaller, MiuiPackageInstaller e PackageInstaller substituídos, sem prompt de root nem confirmação.
