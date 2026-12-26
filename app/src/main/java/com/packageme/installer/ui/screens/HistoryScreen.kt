@@ -9,8 +9,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.packageme.installer.ui.HistRow
 import com.packageme.installer.ui.Pm
 import com.packageme.installer.ui.pebble.PebbleBadge
 import com.packageme.installer.ui.pebble.PebbleCard
@@ -20,6 +25,7 @@ import com.packageme.installer.ui.pebble.PebbleNavRow
 import com.packageme.installer.ui.pebble.PebblePage
 import com.packageme.installer.ui.pebble.PebblePill
 import com.packageme.installer.ui.pebble.PebbleTone
+import com.packageme.installer.ui.pebble.PebbleSheet
 import com.packageme.installer.ui.pebble.PebbleTopBar
 import com.packageme.installer.ui.theme.PebbleType
 import com.packageme.installer.ui.theme.pebble
@@ -28,6 +34,7 @@ import com.packageme.installer.ui.timeAgo
 @Composable
 fun HistoryScreen() {
     val hist = Pm.history
+    var open by remember { mutableStateOf<HistRow?>(null) }
     PebblePage {
         Column(Modifier.fillMaxSize()) {
             PebbleTopBar(title = "History", eyebrow = "Everything the installer did")
@@ -66,9 +73,36 @@ fun HistoryScreen() {
                                             tone = if (row.ok) PebbleTone.Ok else PebbleTone.Warn,
                                         )
                                     },
+                                    onClick = { open = row },
                                 )
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    open?.let { row ->
+        PebbleSheet(onDismiss = { open = null }, title = row.label.ifEmpty { row.pkg }, subtitle = row.pkg) {
+            Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
+                PebbleCard {
+                    Column(Modifier.padding(PebbleDim.cardPad)) {
+                        Text("Result", style = PebbleType.label, color = pebble.muted)
+                        Text(if (row.ok) "Installed" else "Failed", style = PebbleType.row, color = pebble.ink)
+                        if (row.version.isNotEmpty()) {
+                            Text("Version ${row.version}", style = PebbleType.body, color = pebble.muted)
+                        }
+                        if (row.method.isNotEmpty()) {
+                            Text("Method: ${row.method}", style = PebbleType.body, color = pebble.muted)
+                        }
+                        if (row.code.isNotEmpty()) {
+                            Text("Code: ${row.code}", style = PebbleType.body, color = pebble.muted)
+                        }
+                        if (row.message.isNotEmpty()) {
+                            Text(row.message, style = PebbleType.caption, color = pebble.muted)
+                        }
+                        Text(timeAgo(row.ts), style = PebbleType.caption, color = pebble.muted)
                     }
                 }
             }

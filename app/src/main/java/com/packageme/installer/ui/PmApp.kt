@@ -61,6 +61,7 @@ import com.packageme.installer.ui.screens.BlacklistScreen
 import com.packageme.installer.ui.screens.ProfileEditScreen
 import com.packageme.installer.ui.screens.ProfilesScreen
 import com.packageme.installer.ui.screens.SettingsScreen
+import com.packageme.installer.ui.screens.AdbScreen
 import com.packageme.installer.ui.screens.SystemScreen
 import com.packageme.installer.ui.screens.UninstallScreen
 import com.packageme.installer.ui.screens.UpdatesScreen
@@ -104,6 +105,8 @@ sealed interface PmScreen {
     data object Blacklist : PmScreen
 
     data object System : PmScreen
+
+    data object Adb : PmScreen
 }
 
 private data class Tab(val screen: PmScreen, val label: String, val icon: ImageVector)
@@ -194,7 +197,7 @@ fun PmApp() {
                     PmScreen.About -> AboutScreen(onBack = { back() })
                     PmScreen.Debloat -> DebloatScreen(onBack = { back() })
                     PmScreen.Fame -> FameScreen(onBack = { back() })
-                    PmScreen.Authorizer -> AuthorizerScreen(onBack = { back() })
+                    PmScreen.Authorizer -> AuthorizerScreen(onBack = { back() }, onAdb = { go(PmScreen.Adb) })
                     PmScreen.Logs -> LogsScreen(onBack = { back() })
                     PmScreen.Profiles -> ProfilesScreen(onBack = { back() }, onEdit = { go(PmScreen.ProfileEdit(it)) })
                     is PmScreen.ProfileEdit -> ProfileEditScreen(id = screen.id, onBack = { back() })
@@ -202,6 +205,7 @@ fun PmApp() {
                     PmScreen.Updates -> UpdatesScreen(onBack = { back() })
                     PmScreen.Blacklist -> BlacklistScreen(onBack = { back() })
                     PmScreen.System -> SystemScreen(onBack = { back() })
+                    PmScreen.Adb -> AdbScreen(onBack = { back() })
                 }
             }
 

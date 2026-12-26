@@ -48,7 +48,7 @@ private val MODES =
     )
 
 @Composable
-fun AuthorizerScreen(onBack: () -> Unit) {
+fun AuthorizerScreen(onBack: () -> Unit, onAdb: () -> Unit = {}) {
     val context = LocalContext.current
     val auth = Pm.auth
     var busy by remember { mutableStateOf(false) }
@@ -129,6 +129,13 @@ fun AuthorizerScreen(onBack: () -> Unit) {
                             Pm.refreshAuth()
                         }.start()
                     },
+                )
+
+                Spacer(Modifier.height(10.dp))
+
+                PebblePrimaryButton(
+                    text = "Wireless debugging setup",
+                    onClick = onAdb,
                 )
 
                 Spacer(Modifier.height(10.dp))
