@@ -46,6 +46,7 @@ import com.packageme.installer.ui.InstallerFlow
 import com.packageme.installer.ui.Pm
 import com.packageme.installer.ui.PmPrefs
 import com.packageme.installer.ui.loadAppIcon
+import com.packageme.installer.ui.pebble.PebbleBadge
 import com.packageme.installer.ui.pebble.PebbleCard
 import com.packageme.installer.ui.pebble.PebbleConfirm
 import com.packageme.installer.ui.pebble.PebbleDim
@@ -57,6 +58,7 @@ import com.packageme.installer.ui.pebble.PebblePill
 import com.packageme.installer.ui.pebble.PebbleSearchField
 import com.packageme.installer.ui.pebble.PebbleSegmented
 import com.packageme.installer.ui.pebble.PebbleSheet
+import com.packageme.installer.ui.pebble.PebbleTone
 import com.packageme.installer.ui.pebble.PebbleTopBar
 import com.packageme.installer.ui.theme.PebbleType
 import com.packageme.installer.ui.theme.pebble
@@ -114,10 +116,8 @@ fun AppsScreen(onDebloat: () -> Unit) {
                     selected = filter.ordinal,
                     onSelect = { filter = AppFilter.entries[it] },
                 )
-                Spacer(Modifier.height(10.dp))
-                PebblePill(text = "Debloater · remove system apps safely", selected = false, onClick = onDebloat, icon = Icons.Rounded.DeleteOutline)
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             if (all == null) {
                 Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
                     com.packageme.installer.ui.pebble.PebbleSpinner()
@@ -136,19 +136,30 @@ fun AppsScreen(onDebloat: () -> Unit) {
                         end = PebbleDim.gutter,
                         bottom = PebbleDim.navClearance,
                     ),
+                    verticalArrangement = Arrangement.spacedBy(PebbleDim.groupGap),
                 ) {
-                    items(list, key = { it.pkg }) { app ->
-                        Box(Modifier.padding(vertical = 3.dp)) {
-                            PebbleCard(radius = PebbleDim.panel) {
+                    // One card per run of rows, hairlines between them — the way PebbleTube lists a collection.
+                    items(list.chunked(18), key = { it.first().pkg }) { chunk ->
+                        PebbleCard {
+                            chunk.forEachIndexed { i, app ->
                                 PebbleNavRow(
                                     title = app.label,
                                     subtitle = app.pkg + if (app.version.isNotEmpty()) " · ${app.version}" else "",
                                     leading = { AppIcon(app.pkg, size = 40) },
-                                    trailing = if (!app.enabled) ({ com.packageme.installer.ui.pebble.PebbleBadge("Frozen", tone = com.packageme.installer.ui.pebble.PebbleTone.Warn) }) else null,
+                                    trailing = if (!app.enabled) ({ PebbleBadge("Frozen", tone = PebbleTone.Warn) }) else null,
                                     onClick = { open = app },
                                 )
+                                if (i < chunk.lastIndex) PebbleDivider(startInset = PebbleDim.cardPad)
                             }
                         }
+                    }
+                    item {
+                        PebblePill(
+                            text = "Debloater · remove system apps safely",
+                            icon = Icons.Rounded.DeleteOutline,
+                            onClick = onDebloat,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
                 }
             }

@@ -28,6 +28,7 @@ import com.packageme.installer.ui.PmPrefs
 import com.packageme.installer.ui.pebble.PebbleBadge
 import com.packageme.installer.ui.pebble.PebbleCard
 import com.packageme.installer.ui.pebble.PebbleDim
+import com.packageme.installer.ui.pebble.PebbleDivider
 import com.packageme.installer.ui.pebble.PebbleEmpty
 import com.packageme.installer.ui.pebble.PebbleNavRow
 import com.packageme.installer.ui.pebble.PebblePage
@@ -124,10 +125,11 @@ fun DebloatScreen(onBack: () -> Unit) {
                         end = PebbleDim.gutter,
                         bottom = 40.dp,
                     ),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(PebbleDim.groupGap),
                 ) {
-                    items(list, key = { it.optString("pkg") }) { o ->
-                        Column(Modifier.padding(vertical = 3.dp)) {
-                            PebbleCard(radius = PebbleDim.panel) {
+                    items(list.chunked(15), key = { it.first().optString("pkg") }) { chunk ->
+                        PebbleCard {
+                            chunk.forEachIndexed { i, o ->
                                 PebbleNavRow(
                                     title = o.optString("label").ifEmpty { o.optString("pkg") },
                                     subtitle = o.optString("pkg") + (if (o.optString("l").isNotEmpty()) " · " + o.optString("l") else ""),
@@ -140,6 +142,7 @@ fun DebloatScreen(onBack: () -> Unit) {
                                     },
                                     onClick = { open = o },
                                 )
+                                if (i < chunk.lastIndex) PebbleDivider(startInset = PebbleDim.cardPad)
                             }
                         }
                     }

@@ -20,6 +20,7 @@ import com.packageme.installer.ui.Pm
 import com.packageme.installer.ui.pebble.PebbleBadge
 import com.packageme.installer.ui.pebble.PebbleCard
 import com.packageme.installer.ui.pebble.PebbleDim
+import com.packageme.installer.ui.pebble.PebbleDivider
 import com.packageme.installer.ui.pebble.PebbleEmpty
 import com.packageme.installer.ui.pebble.PebbleNavRow
 import com.packageme.installer.ui.pebble.PebblePage
@@ -52,13 +53,11 @@ fun HistoryScreen() {
                         end = PebbleDim.gutter,
                         bottom = PebbleDim.navClearance,
                     ),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(PebbleDim.groupGap),
                 ) {
-                    item {
-                        PebblePill(text = "Clear history", selected = false, onClick = { Pm.clearHistory() })
-                    }
-                    items(hist, key = { it.ts.toString() + it.pkg }) { row ->
-                        Column(Modifier.padding(top = 8.dp)) {
-                            PebbleCard(radius = PebbleDim.panel) {
+                    items(hist.chunked(15), key = { it.first().ts.toString() + it.first().pkg }) { chunk ->
+                        PebbleCard {
+                            chunk.forEachIndexed { i, row ->
                                 PebbleNavRow(
                                     title = row.label.ifEmpty { row.pkg },
                                     subtitle = buildString {
@@ -75,8 +74,12 @@ fun HistoryScreen() {
                                     },
                                     onClick = { open = row },
                                 )
+                                if (i < chunk.lastIndex) PebbleDivider(startInset = PebbleDim.cardPad)
                             }
                         }
+                    }
+                    item {
+                        PebblePill(text = "Clear history", onClick = { Pm.clearHistory() })
                     }
                 }
             }

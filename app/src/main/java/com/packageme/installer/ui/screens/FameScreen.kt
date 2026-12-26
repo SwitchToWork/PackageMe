@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.packageme.installer.ui.pebble.PebbleCard
 import com.packageme.installer.ui.pebble.PebbleDim
+import com.packageme.installer.ui.pebble.PebbleDivider
 import com.packageme.installer.ui.pebble.PebbleNavRow
 import com.packageme.installer.ui.pebble.PebblePage
 import com.packageme.installer.ui.pebble.PebbleTopBar
@@ -68,9 +69,9 @@ fun FameScreen(onBack: () -> Unit) {
                     bottom = 40.dp,
                 ),
             ) {
-                items(FAME_DEFAULT) { m ->
-                    Column(Modifier.padding(vertical = 6.dp)) {
-                        PebbleCard {
+                item {
+                    PebbleCard {
+                        FAME_DEFAULT.forEachIndexed { i, m ->
                             PebbleNavRow(
                                 title = m.name.ifEmpty { m.login.ifEmpty { m.telegram } },
                                 subtitle = m.helped,
@@ -83,6 +84,7 @@ fun FameScreen(onBack: () -> Unit) {
                                     )
                                 },
                             )
+                            if (i < FAME_DEFAULT.lastIndex) PebbleDivider(startInset = PebbleDim.cardPad)
                         }
                     }
                 }

@@ -25,6 +25,7 @@ import com.packageme.installer.ui.Pm
 import com.packageme.installer.ui.fmtSize
 import com.packageme.installer.ui.pebble.PebbleCard
 import com.packageme.installer.ui.pebble.PebbleDim
+import com.packageme.installer.ui.pebble.PebbleDivider
 import com.packageme.installer.ui.pebble.PebbleEmpty
 import com.packageme.installer.ui.pebble.PebbleNavRow
 import com.packageme.installer.ui.pebble.PebblePage
@@ -79,16 +80,18 @@ fun ScanScreen() {
                         end = PebbleDim.gutter,
                         bottom = PebbleDim.navClearance,
                     ),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(PebbleDim.groupGap),
                 ) {
-                    items(list, key = { it.pkg }) { app ->
-                        Column(Modifier.padding(vertical = 3.dp)) {
-                            PebbleCard(radius = PebbleDim.panel) {
+                    items(list.chunked(15), key = { it.first().pkg }) { chunk ->
+                        PebbleCard {
+                            chunk.forEachIndexed { i, app ->
                                 PebbleNavRow(
                                     title = app.label,
                                     subtitle = app.pkg,
                                     leading = { AppIcon(app.pkg, size = 40) },
                                     onClick = { open = app },
                                 )
+                                if (i < chunk.lastIndex) PebbleDivider(startInset = PebbleDim.cardPad)
                             }
                         }
                     }

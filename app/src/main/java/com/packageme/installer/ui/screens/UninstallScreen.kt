@@ -25,6 +25,7 @@ import com.packageme.installer.ui.PmPrefs
 import com.packageme.installer.ui.pebble.PebbleCard
 import com.packageme.installer.ui.pebble.PebbleConfirm
 import com.packageme.installer.ui.pebble.PebbleDim
+import com.packageme.installer.ui.pebble.PebbleDivider
 import com.packageme.installer.ui.pebble.PebbleEmpty
 import com.packageme.installer.ui.pebble.PebbleNavRow
 import com.packageme.installer.ui.pebble.PebblePage
@@ -68,10 +69,11 @@ fun UninstallScreen(onBack: () -> Unit) {
                         end = PebbleDim.gutter,
                         bottom = 40.dp,
                     ),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(PebbleDim.groupGap),
                 ) {
-                    items(list, key = { it.pkg }) { app ->
-                        Column(Modifier.padding(vertical = 3.dp)) {
-                            PebbleCard(radius = PebbleDim.panel) {
+                    items(list.chunked(15), key = { it.first().pkg }) { chunk ->
+                        PebbleCard {
+                            chunk.forEachIndexed { i, app ->
                                 PebbleNavRow(
                                     title = app.label,
                                     subtitle = app.pkg + if (app.system) " · system" else "",
@@ -85,6 +87,7 @@ fun UninstallScreen(onBack: () -> Unit) {
                                     },
                                     onClick = { pending = app },
                                 )
+                                if (i < chunk.lastIndex) PebbleDivider(startInset = PebbleDim.cardPad)
                             }
                         }
                     }
