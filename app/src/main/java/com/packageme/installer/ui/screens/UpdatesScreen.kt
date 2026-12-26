@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.packageme.installer.Net
+import com.packageme.installer.ui.Pm
 import com.packageme.installer.ui.PmPrefs
 import com.packageme.installer.ui.pebble.PebbleCard
 import com.packageme.installer.ui.pebble.PebbleDim
@@ -32,6 +34,7 @@ import org.json.JSONObject
 /** What is new: the releases of the update repository, read from GitHub. */
 @Composable
 fun UpdatesScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
     var releases by remember { mutableStateOf<List<JSONObject>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -88,6 +91,23 @@ fun UpdatesScreen(onBack: () -> Unit) {
                                 Spacer(Modifier.height(10.dp))
                                 val a = assets.getJSONObject(0)
                                 Text("${a.optString("name")} · ${a.optLong("size") / 1024 / 1024} MB", style = PebbleType.caption, color = pebble.muted)
+                                Spacer(Modifier.height(8.dp))
+                                PebblePill(
+                                    text = "Download",
+                                    onClick = {
+                                        val url = a.optString("browser_download_url").ifEmpty { r.optString("html_url") }
+                                        try {
+                                            context.startActivity(
+                                                android.content.Intent(
+                                                    android.content.Intent.ACTION_VIEW,
+                                                    android.net.Uri.parse(url),
+                                                ),
+                                            )
+                                        } catch (t: Throwable) {
+                                            Pm.toast("Could not open the download")
+                                        }
+                                    },
+                                )
                             }
                         }
                     }

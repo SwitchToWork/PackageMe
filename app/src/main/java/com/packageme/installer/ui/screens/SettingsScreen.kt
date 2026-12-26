@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Wifi
@@ -53,6 +54,7 @@ import com.packageme.installer.ui.pebble.PebbleGroup
 import com.packageme.installer.ui.pebble.PebbleNavRow
 import com.packageme.installer.ui.pebble.PebblePage
 import com.packageme.installer.ui.pebble.PebblePill
+import com.packageme.installer.ui.pebble.PebblePrimaryButton
 import com.packageme.installer.ui.pebble.PebbleSegmented
 import com.packageme.installer.ui.pebble.PebbleSheet
 import com.packageme.installer.ui.pebble.PebbleToggleRow
@@ -222,6 +224,22 @@ fun SettingsScreen(
                         onClick = { sheet = "font" },
                     )
                     PebbleDivider(startInset = PebbleDim.cardPad)
+                    PebbleToggleRow(
+                        icon = Icons.Rounded.Tune,
+                        title = "Centre card",
+                        subtitle = "Show sheets as a floating card in the middle instead of a bottom panel",
+                        checked = PmPrefs.centreCard,
+                        onCheckedChange = { PmPrefs.updateCentreCard(it) },
+                    )
+                    PebbleDivider(startInset = PebbleDim.cardPad)
+                    PebbleToggleRow(
+                        icon = Icons.Rounded.Tune,
+                        title = "Smooth animations",
+                        subtitle = "Page transitions and loading shimmer",
+                        checked = PmPrefs.fancyMotion,
+                        onCheckedChange = { PmPrefs.updateFancyMotion(it) },
+                    )
+                    PebbleDivider(startInset = PebbleDim.cardPad)
                     PebbleNavRow(
                         title = "Language",
                         subtitle = if (PmPrefs.lang == "auto") "Device language" else PmPrefs.lang,
@@ -291,6 +309,14 @@ fun SettingsScreen(
 
                 PebbleGroup(header = "More") {
                     PebbleNavRow(
+                        title = "Backup and restore",
+                        subtitle = "Copy your settings, profiles and blacklist to the clipboard",
+                        icon = Icons.Rounded.Save,
+                        chevron = true,
+                        onClick = { sheet = "backup" },
+                    )
+                    PebbleDivider(startInset = PebbleDim.cardPad)
+                    PebbleNavRow(
                         title = "System integration",
                         subtitle = "Silent installs as a system app",
                         icon = Icons.Rounded.Extension,
@@ -335,6 +361,53 @@ fun SettingsScreen(
                     }
                 }
             }
+        "backup" -> {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            PebbleSheet(onDismiss = { sheet = null }, title = "Backup and restore", subtitle = "Settings, profiles and blacklist as JSON") {
+                Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
+                    PebblePrimaryButton(
+                        text = "Copy the backup",
+                        onClick = {
+                            val json = buildString {
+                                append("{\"theme\":\"").append(PmPrefs.theme).append("\",")
+                                append("\"accent\":\"").append(PmPrefs.accent).append("\",")
+                                append("\"font\":\"").append(PmPrefs.font.storageId).append("\",")
+                                append("\"mode\":\"").append(PmPrefs.mode).append("\",")
+                                append("\"installMode\":\"").append(PmPrefs.installMode).append("\",")
+                                append("\"profiles\":").append(PmPrefs.profilesJson.ifEmpty { "[]" }).append(",")
+                                append("\"blacklist\":").append(PmPrefs.blacklistJson.ifEmpty { "{}" })
+                                append("}")
+                            }
+                            val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+                            cm?.setPrimaryClip(android.content.ClipData.newPlainText("PackageMe backup", json))
+                            Pm.toast("Backup copied")
+                        },
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    PebblePill(
+                        text = "Restore from the clipboard",
+                        onClick = {
+                            val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+                            val text = cm?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString() ?: ""
+                            try {
+                                val o = org.json.JSONObject(text)
+                                if (o.has("theme")) PmPrefs.updateTheme(o.optString("theme"))
+                                if (o.has("accent")) PmPrefs.updateAccent(o.optString("accent"))
+                                if (o.has("font")) PmPrefs.updateFont(com.packageme.installer.ui.theme.AppFont.fromStorage(o.optString("font")))
+                                if (o.has("mode")) PmPrefs.updateMode(o.optString("mode"))
+                                if (o.has("installMode")) PmPrefs.updateInstallMode(o.optString("installMode"))
+                                if (o.has("profiles")) PmPrefs.updateProfiles(o.optJSONArray("profiles")?.toString() ?: "")
+                                if (o.has("blacklist")) PmPrefs.updateBlacklist(o.optJSONObject("blacklist")?.toString() ?: "{}")
+                                Pm.toast("Settings restored")
+                            } catch (t: Throwable) {
+                                Pm.toast("That clipboard does not hold a backup")
+                            }
+                            sheet = null
+                        },
+                    )
+                }
+            }
+        }
         "vt" -> {
             var key by remember { mutableStateOf(PmPrefs.vtKey) }
             com.packageme.installer.ui.pebble.PebblePrompt(

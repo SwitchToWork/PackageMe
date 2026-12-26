@@ -103,6 +103,14 @@ object PmPrefs {
     var blacklistJson by mutableStateOf("{}")
         private set
 
+    /** Show sheets as a floating card in the middle instead of a bottom panel. */
+    var centreCard by mutableStateOf(false)
+        private set
+
+    /** Page slides and the loading shimmer. */
+    var fancyMotion by mutableStateOf(true)
+        private set
+
     fun init(context: Context) {
         sp = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         theme = sp.getString("theme", "system") ?: "system"
@@ -134,6 +142,18 @@ object PmPrefs {
         profilesJson = sp.getString("profiles", "") ?: ""
         activeProfileId = sp.getString("activeProfile", "default") ?: "default"
         blacklistJson = sp.getString("blacklist", "{}") ?: "{}"
+        centreCard = sp.getBoolean("centreCard", false)
+        fancyMotion = sp.getBoolean("fancyMotion", true)
+    }
+
+    fun updateCentreCard(v: Boolean) {
+        centreCard = v
+        sp.edit().putBoolean("centreCard", v).apply()
+    }
+
+    fun updateFancyMotion(v: Boolean) {
+        fancyMotion = v
+        sp.edit().putBoolean("fancyMotion", v).apply()
     }
 
     fun updateInstallMode(v: String) {

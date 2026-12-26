@@ -61,6 +61,22 @@ private fun writeSaved(context: android.content.Context, list: List<String>) {
     context.getSharedPreferences("pm_ui", android.content.Context.MODE_PRIVATE).edit().putString("dlSaved", arr.toString()).apply()
 }
 
+private fun readPresets(context: android.content.Context): List<JSONObject> {
+    val raw = context.getSharedPreferences("pm_ui", android.content.Context.MODE_PRIVATE).getString("dlPresets", null) ?: return emptyList()
+    return try {
+        val arr = JSONArray(raw)
+        (0 until arr.length()).map { arr.getJSONObject(it) }
+    } catch (t: Throwable) {
+        emptyList()
+    }
+}
+
+private fun writePresets(context: android.content.Context, list: List<JSONObject>) {
+    val arr = JSONArray()
+    list.forEach { arr.put(it) }
+    context.getSharedPreferences("pm_ui", android.content.Context.MODE_PRIVATE).edit().putString("dlPresets", arr.toString()).apply()
+}
+
 @Composable
 fun DebloatScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -71,6 +87,8 @@ fun DebloatScreen(onBack: () -> Unit) {
     var refreshing by remember { mutableStateOf(false) }
     var reload by remember { mutableStateOf(0) }
     var saved by remember { mutableStateOf(readSaved(context)) }
+    var presets by remember { mutableStateOf(readPresets(context)) }
+    var naming by remember { mutableStateOf(false) }
 
     LaunchedEffect(reload) {
         rows =
@@ -150,6 +168,48 @@ fun DebloatScreen(onBack: () -> Unit) {
                     ),
                     verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(PebbleDim.groupGap),
                 ) {
+                    if (presets.isNotEmpty() || saved.isNotEmpty()) {
+                        item {
+                            PebbleCard {
+                                presets.forEachIndexed { i, p ->
+                                    val pkgs = p.optJSONArray("pkgs") ?: JSONArray()
+                                    PebbleNavRow(
+                                        title = p.optString("name"),
+                                        subtitle = "${pkgs.length()} apps",
+                                        icon = Icons.Rounded.DeleteSweep,
+                                        trailing = {
+                                            PebblePill(
+                                                text = "Apply",
+                                                onClick = {
+                                                    Thread {
+                                                        for (k in 0 until pkgs.length()) {
+                                                            val pkg = pkgs.optString(k)
+                                                            Installer.appAction("uninstall-user", pkg, PmPrefs.mode, 0)
+                                                        }
+                                                        Pm.toast("Preset applied")
+                                                        reload++
+                                                    }.start()
+                                                },
+                                            )
+                                        },
+                                        onLongClick = {
+                                            val next = presets.toMutableList().also { it.removeAt(i) }
+                                            presets = next
+                                            writePresets(context, next)
+                                        },
+                                    )
+                                    PebbleDivider(startInset = PebbleDim.cardPad)
+                                }
+                                if (saved.isNotEmpty()) {
+                                    PebbleNavRow(
+                                        title = "Save the ${saved.size} saved apps as a preset",
+                                        icon = Icons.Rounded.DeleteSweep,
+                                        onClick = { naming = true },
+                                    )
+                                }
+                            }
+                        }
+                    }
                     items(list.chunked(15), key = { it.first().optString("pkg") }) { chunk ->
                         PebbleCard {
                             chunk.forEachIndexed { i, o ->
@@ -172,6 +232,27 @@ fun DebloatScreen(onBack: () -> Unit) {
                 }
             }
         }
+    }
+
+    if (naming) {
+        var name by remember { mutableStateOf("My preset") }
+        com.packageme.installer.ui.pebble.PebblePrompt(
+            title = "Save preset",
+            value = name,
+            onValueChange = { name = it },
+            confirmLabel = "Save",
+            placeholder = "Preset name",
+            onConfirm = {
+                val pkgs = JSONArray()
+                saved.forEach { pkgs.put(it) }
+                val next = presets + JSONObject().put("name", name).put("pkgs", pkgs)
+                presets = next
+                writePresets(context, next)
+                naming = false
+                Pm.toast("Preset saved")
+            },
+            onDismiss = { naming = false },
+        )
     }
 
     open?.let { o ->

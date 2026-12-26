@@ -42,6 +42,23 @@ fun PebbleSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val pal = pebble
+    if (com.packageme.installer.ui.PmPrefs.centreCard) {
+        androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+            androidx.compose.material3.Surface(
+                shape = RoundedCornerShape(PebbleDim.card),
+                color = pal.card,
+                tonalElevation = 0.dp,
+            ) {
+                Column(Modifier.fillMaxWidth().padding(bottom = 18.dp)) {
+                    if (title != null) {
+                        PebbleSheetHeader(title = title, subtitle = subtitle, onClose = onClose ?: onDismiss, handle = false)
+                    }
+                    content()
+                }
+            }
+        }
+        return
+    }
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
