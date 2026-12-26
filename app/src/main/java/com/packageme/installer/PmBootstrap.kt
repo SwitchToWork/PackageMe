@@ -1,6 +1,7 @@
 package com.packageme.installer
 
 import android.content.Intent
+import android.os.Build
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import com.packageme.installer.ui.InstallerFlow
@@ -24,6 +25,17 @@ object PmBootstrap {
         InstallService.ensureChannels(activity)
         Pm.init(activity.application)
         Pm.refreshApps()
+
+        // Android 13+ will not show the install notification — and the foreground service
+        // cannot start — until the user allows notifications. The web build asked here too.
+        if (Build.VERSION.SDK_INT >= 33) {
+            try {
+                if (activity.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    activity.requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1)
+                }
+            } catch (t: Throwable) {
+            }
+        }
 
         val sink =
             Bus.Sink { json ->
