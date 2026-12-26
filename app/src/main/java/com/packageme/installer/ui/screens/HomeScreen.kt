@@ -73,6 +73,11 @@ fun HomeScreen(
             InstallerFlow.analyze(context, uris)
         }
 
+    val modulePicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris: List<Uri> ->
+            InstallerFlow.analyze(context, uris, module = true)
+        }
+
     val auth = Pm.auth
     val hist = Pm.history
 
@@ -205,7 +210,7 @@ fun HomeScreen(
                     PebblePill(
                         text = "Flash modules",
                         icon = Icons.Rounded.Extension,
-                        onClick = { picker.launch(arrayOf("*/*")) },
+                        onClick = { modulePicker.launch(arrayOf("*/*")) },
                         modifier = Modifier.weight(1f),
                     )
                 }

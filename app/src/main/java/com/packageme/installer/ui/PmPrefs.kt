@@ -49,6 +49,60 @@ object PmPrefs {
     var serverSelected by mutableStateOf(SyncServers.all.first().id)
         private set
 
+    /** dialog | automatic | notification | silent — how an install is shown. */
+    var installMode by mutableStateOf("dialog")
+        private set
+
+    /** Ask for the screen lock before installing. */
+    var gate by mutableStateOf(false)
+        private set
+
+    /** Show the full path of the package being installed. */
+    var showPath by mutableStateOf(false)
+        private set
+
+    var uninstallAsk by mutableStateOf(true)
+        private set
+
+    var uninstallKeep by mutableStateOf(false)
+        private set
+
+    /** Optional keys, kept on this device only. */
+    var vtKey by mutableStateOf("")
+        private set
+
+    var updRepo by mutableStateOf("SwitchToWork/PackageMe")
+        private set
+
+    var updAuto by mutableStateOf(true)
+        private set
+
+    var updAutoDownload by mutableStateOf(false)
+        private set
+
+    /** Seconds after which the success notification clears; 0 = never. */
+    var clearSec by mutableStateOf(0)
+        private set
+
+    /** Mark the installer module active by hand when detection cannot read it. */
+    var modManual by mutableStateOf(false)
+        private set
+
+    /** The CorePatch / root-bypass hook settings, as JSON. */
+    var hookCfg by mutableStateOf("{}")
+        private set
+
+    /** Profiles, as JSON. */
+    var profilesJson by mutableStateOf("")
+        private set
+
+    var activeProfileId by mutableStateOf("default")
+        private set
+
+    /** The blacklist: packages and shared UIDs that are never installed. */
+    var blacklistJson by mutableStateOf("{}")
+        private set
+
     fun init(context: Context) {
         sp = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         theme = sp.getString("theme", "system") ?: "system"
@@ -65,6 +119,98 @@ object PmPrefs {
             serverOrder = ids.filter { it in known }.distinct() + known.filter { it !in ids }
         }
         serverSelected = sp.getString("serverSelected", SyncServers.all.first().id) ?: SyncServers.all.first().id
+        installMode = sp.getString("installMode", "dialog") ?: "dialog"
+        gate = sp.getBoolean("gate", false)
+        showPath = sp.getBoolean("showPath", false)
+        uninstallAsk = sp.getBoolean("uninstallAsk", true)
+        uninstallKeep = sp.getBoolean("uninstallKeep", false)
+        vtKey = sp.getString("vtKey", "") ?: ""
+        updRepo = sp.getString("updRepo", "SwitchToWork/PackageMe") ?: "SwitchToWork/PackageMe"
+        updAuto = sp.getBoolean("updAuto", true)
+        updAutoDownload = sp.getBoolean("updAutoDownload", false)
+        clearSec = sp.getInt("clearSec", 0)
+        modManual = sp.getBoolean("modManual", false)
+        hookCfg = sp.getString("hookCfg", "{}") ?: "{}"
+        profilesJson = sp.getString("profiles", "") ?: ""
+        activeProfileId = sp.getString("activeProfile", "default") ?: "default"
+        blacklistJson = sp.getString("blacklist", "{}") ?: "{}"
+    }
+
+    fun updateInstallMode(v: String) {
+        installMode = v
+        sp.edit().putString("installMode", v).apply()
+    }
+
+    fun updateGate(v: Boolean) {
+        gate = v
+        sp.edit().putBoolean("gate", v).apply()
+    }
+
+    fun updateShowPath(v: Boolean) {
+        showPath = v
+        sp.edit().putBoolean("showPath", v).apply()
+    }
+
+    fun updateUninstallAsk(v: Boolean) {
+        uninstallAsk = v
+        sp.edit().putBoolean("uninstallAsk", v).apply()
+    }
+
+    fun updateUninstallKeep(v: Boolean) {
+        uninstallKeep = v
+        sp.edit().putBoolean("uninstallKeep", v).apply()
+    }
+
+    fun updateVtKey(v: String) {
+        vtKey = v
+        sp.edit().putString("vtKey", v).apply()
+        // the engine reads the same key from its own file
+        sp.edit().putString("packageme_vtKey", v).apply()
+    }
+
+    fun updateUpdRepo(v: String) {
+        updRepo = v
+        sp.edit().putString("updRepo", v).apply()
+    }
+
+    fun updateUpdAuto(v: Boolean) {
+        updAuto = v
+        sp.edit().putBoolean("updAuto", v).apply()
+    }
+
+    fun updateUpdAutoDownload(v: Boolean) {
+        updAutoDownload = v
+        sp.edit().putBoolean("updAutoDownload", v).apply()
+    }
+
+    fun updateClearSec(v: Int) {
+        clearSec = v
+        sp.edit().putInt("clearSec", v).apply()
+    }
+
+    fun updateModManual(v: Boolean) {
+        modManual = v
+        sp.edit().putBoolean("modManual", v).apply()
+    }
+
+    fun updateHookCfg(v: String) {
+        hookCfg = v
+        sp.edit().putString("hookCfg", v).apply()
+    }
+
+    fun updateProfiles(v: String) {
+        profilesJson = v
+        sp.edit().putString("profiles", v).apply()
+    }
+
+    fun updateActiveProfile(v: String) {
+        activeProfileId = v
+        sp.edit().putString("activeProfile", v).apply()
+    }
+
+    fun updateBlacklist(v: String) {
+        blacklistJson = v
+        sp.edit().putString("blacklist", v).apply()
     }
 
     fun selectServer(id: String) {

@@ -57,7 +57,13 @@ import com.packageme.installer.ui.screens.HomeScreen
 import com.packageme.installer.ui.screens.LogsScreen
 import com.packageme.installer.ui.screens.NewsScreen
 import com.packageme.installer.ui.screens.ScanScreen
+import com.packageme.installer.ui.screens.BlacklistScreen
+import com.packageme.installer.ui.screens.ProfileEditScreen
+import com.packageme.installer.ui.screens.ProfilesScreen
 import com.packageme.installer.ui.screens.SettingsScreen
+import com.packageme.installer.ui.screens.SystemScreen
+import com.packageme.installer.ui.screens.UninstallScreen
+import com.packageme.installer.ui.screens.UpdatesScreen
 import com.packageme.installer.ui.theme.PackageMeTheme
 import com.packageme.installer.ui.theme.PebblePalette
 import com.packageme.installer.ui.theme.PebbleType
@@ -86,6 +92,18 @@ sealed interface PmScreen {
     data object Authorizer : PmScreen
 
     data object Logs : PmScreen
+
+    data object Profiles : PmScreen
+
+    data class ProfileEdit(val id: String) : PmScreen
+
+    data object Uninstall : PmScreen
+
+    data object Updates : PmScreen
+
+    data object Blacklist : PmScreen
+
+    data object System : PmScreen
 }
 
 private data class Tab(val screen: PmScreen, val label: String, val icon: ImageVector)
@@ -167,12 +185,23 @@ fun PmApp() {
                         onDebloat = { go(PmScreen.Debloat) },
                         onAbout = { go(PmScreen.About) },
                         onLogs = { go(PmScreen.Logs) },
+                        onProfiles = { go(PmScreen.Profiles) },
+                        onUninstall = { go(PmScreen.Uninstall) },
+                        onUpdates = { go(PmScreen.Updates) },
+                        onBlacklist = { go(PmScreen.Blacklist) },
+                        onSystem = { go(PmScreen.System) },
                     )
                     PmScreen.About -> AboutScreen(onBack = { back() })
                     PmScreen.Debloat -> DebloatScreen(onBack = { back() })
                     PmScreen.Fame -> FameScreen(onBack = { back() })
                     PmScreen.Authorizer -> AuthorizerScreen(onBack = { back() })
                     PmScreen.Logs -> LogsScreen(onBack = { back() })
+                    PmScreen.Profiles -> ProfilesScreen(onBack = { back() }, onEdit = { go(PmScreen.ProfileEdit(it)) })
+                    is PmScreen.ProfileEdit -> ProfileEditScreen(id = screen.id, onBack = { back() })
+                    PmScreen.Uninstall -> UninstallScreen(onBack = { back() })
+                    PmScreen.Updates -> UpdatesScreen(onBack = { back() })
+                    PmScreen.Blacklist -> BlacklistScreen(onBack = { back() })
+                    PmScreen.System -> SystemScreen(onBack = { back() })
                 }
             }
 

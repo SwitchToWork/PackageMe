@@ -16,14 +16,20 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -39,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.packageme.installer.ui.Pm
 import com.packageme.installer.ui.PmPrefs
+import com.packageme.installer.ui.Profiles
 import com.packageme.installer.ui.pebble.PebbleCard
 import com.packageme.installer.ui.pebble.PebbleDim
 import com.packageme.installer.ui.pebble.PebbleDivider
@@ -71,6 +78,11 @@ fun SettingsScreen(
     onDebloat: () -> Unit,
     onAbout: () -> Unit,
     onLogs: () -> Unit,
+    onProfiles: () -> Unit,
+    onUninstall: () -> Unit,
+    onUpdates: () -> Unit,
+    onBlacklist: () -> Unit,
+    onSystem: () -> Unit,
 ) {
     var sheet by remember { mutableStateOf<String?>(null) }
     var showServers by remember { mutableStateOf(false) }
@@ -96,6 +108,30 @@ fun SettingsScreen(
                     )
                     PebbleDivider(startInset = PebbleDim.cardPad)
                     PebbleNavRow(
+                        title = "Profiles",
+                        subtitle = "How packages are installed · ${Profiles.active().name} active",
+                        icon = Icons.Rounded.Tune,
+                        chevron = true,
+                        onClick = onProfiles,
+                    )
+                    PebbleDivider(startInset = PebbleDim.cardPad)
+                    PebbleNavRow(
+                        title = "Blacklist",
+                        subtitle = "Packages that are never installed",
+                        icon = Icons.Rounded.Block,
+                        chevron = true,
+                        onClick = onBlacklist,
+                    )
+                    PebbleDivider(startInset = PebbleDim.cardPad)
+                    PebbleNavRow(
+                        title = "Uninstall apps",
+                        subtitle = "Through your authorizer, no Android dialog",
+                        icon = Icons.Rounded.DeleteOutline,
+                        chevron = true,
+                        onClick = onUninstall,
+                    )
+                    PebbleDivider(startInset = PebbleDim.cardPad)
+                    PebbleNavRow(
                         title = "Debloater",
                         subtitle = "The Universal Android Debloater list",
                         icon = Icons.Rounded.DeleteSweep,
@@ -109,6 +145,35 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Bolt,
                         chevron = true,
                         onClick = onLogs,
+                    )
+                }
+
+                Spacer(Modifier.height(PebbleDim.groupGap))
+
+                PebbleGroup(header = "Install mode", footer = "Dialog reviews the app first; Automatic installs with the progress sheet; Notification installs in the background; Silent installs with no panel at all.") {
+                    Column(Modifier.padding(PebbleDim.cardPad)) {
+                        val modes = listOf("dialog" to "Dialog", "automatic" to "Automatic", "notification" to "Notification", "silent" to "Silent")
+                        PebbleSegmented(
+                            options = modes.map { it.second },
+                            selected = modes.indexOfFirst { it.first == PmPrefs.installMode }.coerceAtLeast(0),
+                            onSelect = { PmPrefs.updateInstallMode(modes[it].first) },
+                        )
+                    }
+                    PebbleDivider(startInset = PebbleDim.cardPad)
+                    PebbleToggleRow(
+                        icon = Icons.Rounded.Lock,
+                        title = "Ask for device unlock",
+                        subtitle = "Confirm with the screen lock before installing",
+                        checked = PmPrefs.gate,
+                        onCheckedChange = { PmPrefs.updateGate(it) },
+                    )
+                    PebbleDivider(startInset = PebbleDim.cardPad)
+                    PebbleToggleRow(
+                        icon = Icons.Rounded.Info,
+                        title = "Show file path in the dialog",
+                        subtitle = "The full path of the package being installed",
+                        checked = PmPrefs.showPath,
+                        onCheckedChange = { PmPrefs.updateShowPath(it) },
                     )
                 }
 
@@ -168,6 +233,26 @@ fun SettingsScreen(
 
                 Spacer(Modifier.height(PebbleDim.groupGap))
 
+                PebbleGroup(header = "Uninstalling") {
+                    PebbleToggleRow(
+                        icon = Icons.Rounded.DeleteOutline,
+                        title = "Ask before uninstalling",
+                        subtitle = "Show a confirmation first",
+                        checked = PmPrefs.uninstallAsk,
+                        onCheckedChange = { PmPrefs.updateUninstallAsk(it) },
+                    )
+                    PebbleDivider(startInset = PebbleDim.cardPad)
+                    PebbleToggleRow(
+                        icon = Icons.Rounded.DeleteOutline,
+                        title = "Keep data by default",
+                        subtitle = "Uninstall keeps the app’s data (Root or Shizuku)",
+                        checked = PmPrefs.uninstallKeep,
+                        onCheckedChange = { PmPrefs.updateUninstallKeep(it) },
+                    )
+                }
+
+                Spacer(Modifier.height(PebbleDim.groupGap))
+
                 PebbleGroup(header = "Network and notifications") {
                     PebbleToggleRow(
                         icon = Icons.Rounded.Wifi,
@@ -184,11 +269,35 @@ fun SettingsScreen(
                         chevron = true,
                         onClick = { showServers = true },
                     )
+                    PebbleDivider(startInset = PebbleDim.cardPad)
+                    PebbleNavRow(
+                        title = "VirusTotal key",
+                        subtitle = if (PmPrefs.vtKey.isEmpty()) "Optional — the scan works without one" else "Saved on this device",
+                        icon = Icons.Rounded.Shield,
+                        chevron = true,
+                        onClick = { sheet = "vt" },
+                    )
+                    PebbleDivider(startInset = PebbleDim.cardPad)
+                    PebbleNavRow(
+                        title = "Updates",
+                        subtitle = "Check ${PmPrefs.updRepo} for a new release",
+                        icon = Icons.Rounded.Info,
+                        chevron = true,
+                        onClick = onUpdates,
+                    )
                 }
 
                 Spacer(Modifier.height(PebbleDim.groupGap))
 
                 PebbleGroup(header = "More") {
+                    PebbleNavRow(
+                        title = "System integration",
+                        subtitle = "Silent installs as a system app",
+                        icon = Icons.Rounded.Extension,
+                        chevron = true,
+                        onClick = onSystem,
+                    )
+                    PebbleDivider(startInset = PebbleDim.cardPad)
                     PebbleNavRow(
                         title = "About",
                         subtitle = "PackageMe 1.7.111",
@@ -226,6 +335,21 @@ fun SettingsScreen(
                     }
                 }
             }
+        "vt" -> {
+            var key by remember { mutableStateOf(PmPrefs.vtKey) }
+            com.packageme.installer.ui.pebble.PebblePrompt(
+                title = "VirusTotal key",
+                value = key,
+                onValueChange = { key = it },
+                confirmLabel = "Save",
+                placeholder = "Paste your API key",
+                onConfirm = {
+                    PmPrefs.updateVtKey(key.trim())
+                    sheet = null
+                },
+                onDismiss = { sheet = null },
+            )
+        }
         "lang" ->
             PebbleSheet(onDismiss = { sheet = null }, title = "Language") {
                 Column(Modifier.padding(horizontal = PebbleDim.gutter)) {

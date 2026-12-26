@@ -57,7 +57,7 @@ object InstallerFlow {
         error = null
     }
 
-    fun analyze(context: Context, uris: List<Uri>) {
+    fun analyze(context: Context, uris: List<Uri>, module: Boolean = false) {
         if (uris.isEmpty()) return
         analyzing = true
         error = null
@@ -82,6 +82,14 @@ object InstallerFlow {
                 groups = arr
                 if (gs.isEmpty()) error = "No installable package was found in that file."
                 Journal.add("analyzed ${uris.size} file(s): ${gs.size} package(s)")
+                if (module && gs.isNotEmpty()) {
+                    val paths = arr.flatMap { g ->
+                        val apks = g.optJSONArray("apks") ?: JSONArray()
+                        (0 until apks.length()).map { apks.getJSONObject(it).optString("path") }
+                    }
+                    installModule(context, paths)
+                    return@Thread
+                }
             } catch (t: Throwable) {
                 error = "Could not read the file: ${t.message}"
                 Journal.add("analysis failed: ${t.message}")
@@ -109,17 +117,34 @@ object InstallerFlow {
             val files = JSONArray()
             selectedPaths.forEach { files.put(it) }
 
-            val opts = JSONObject()
-            opts.put("mode", PmPrefs.mode)
-            opts.put("clone", clone)
+            val prof = Profiles.active()
+            val opts =
+                JSONObject()
+                    .put("mode", if (prof.mode != "inherit") prof.mode else PmPrefs.mode)
+                    .put("replace", prof.replace)
+                    .put("downgrade", prof.downgrade)
+                    .put("testOnly", prof.testOnly)
+                    .put("grantAll", prof.grantAll)
+                    .put("allUsers", prof.allUsers)
+                    .put("userId", prof.userId)
+                    .put("bypassTarget", prof.bypassTarget)
+                    .put("installer", prof.installer)
+                    .put("dexopt", prof.dexopt)
+                    .put("deleteSource", prof.deleteSource)
+                    .put("sigCheck", prof.sigCheck)
+                    .put("deleteOriginal", prof.deleteOriginal)
+                    .put("clearSec", PmPrefs.clearSec)
+
+            val mode = if (prof.installMode != "inherit") prof.installMode else PmPrefs.installMode
+            val background = mode == "notification" || mode == "silent"
 
             val job =
                 JSONObject()
                     .put("id", id)
                     .put("pkg", group.optString("pkg"))
                     .put("label", group.optString("label"))
-                    .put("background", false)
-                    .put("quietProgress", false)
+                    .put("background", background)
+                    .put("quietProgress", mode == "silent")
                     .put("clone", clone)
                     .put("files", files)
                     .put("obbs", obbs)
@@ -135,6 +160,55 @@ object InstallerFlow {
             sheetOpen = false
         } catch (t: Throwable) {
             Pm.toast("Could not start the install: ${t.message}")
+        }
+    }
+
+    /** Installs a cloned copy (a dual app) that the Cloner already produced. */
+    fun installClone(context: Context, pkg: String, label: String, paths: List<String>) {
+        try {
+            val id = "j" + System.currentTimeMillis().toString(36)
+            val files = JSONArray()
+            paths.forEach { files.put(it) }
+            val job =
+                JSONObject()
+                    .put("id", id).put("pkg", pkg).put("label", label)
+                    .put("background", false).put("quietProgress", false)
+                    .put("clone", true)
+                    .put("files", files).put("obbs", JSONArray())
+                    .put("opts", JSONObject().put("mode", PmPrefs.mode))
+            val parsed = Installer.parse(context, job)
+            activeId = id
+            stage = ""
+            pct = 0
+            progressMsg = "Queued"
+            result = null
+            InstallService.enqueue(context, parsed)
+        } catch (t: Throwable) {
+            Pm.toast("Could not start the clone install: ${t.message}")
+        }
+    }
+
+    /** Flashes one or more installer-module zips through the authorizer. */
+    fun installModule(context: Context, paths: List<String>) {
+        try {
+            val id = "j" + System.currentTimeMillis().toString(36)
+            val files = JSONArray()
+            paths.forEach { files.put(it) }
+            val job =
+                JSONObject()
+                    .put("id", id).put("pkg", "module").put("label", "Module")
+                    .put("module", true).put("background", false)
+                    .put("files", files).put("obbs", JSONArray())
+                    .put("opts", JSONObject().put("mode", "root"))
+            val parsed = Installer.parse(context, job)
+            activeId = id
+            stage = ""
+            pct = 0
+            progressMsg = "Queued"
+            result = null
+            InstallService.enqueue(context, parsed)
+        } catch (t: Throwable) {
+            Pm.toast("Could not flash the module: ${t.message}")
         }
     }
 

@@ -51,8 +51,10 @@ fun DebloatScreen(onBack: () -> Unit) {
     var query by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("R") }
     var open by remember { mutableStateOf<JSONObject?>(null) }
+    var refreshing by remember { mutableStateOf(false) }
+    var reload by remember { mutableStateOf(0) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(reload) {
         rows =
             try {
                 val j = JSONObject(Debloat.json(context))
@@ -89,6 +91,25 @@ fun DebloatScreen(onBack: () -> Unit) {
                         )
                     }
                 }
+                Spacer(Modifier.height(8.dp))
+                PebblePill(
+                    text = if (refreshing) "Refreshing…" else "Refresh the list",
+                    onClick = {
+                        if (!refreshing) {
+                            refreshing = true
+                            Thread {
+                                try {
+                                    val n = Debloat.refresh(context)
+                                    Pm.toast("Debloat list refreshed: $n entries")
+                                } catch (t: Throwable) {
+                                    Pm.toast("Could not refresh: ${t.message}")
+                                }
+                                refreshing = false
+                                reload++
+                            }.start()
+                        }
+                    },
+                )
             }
             Spacer(Modifier.height(8.dp))
             if (all == null) {

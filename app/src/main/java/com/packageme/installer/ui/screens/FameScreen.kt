@@ -12,6 +12,7 @@ import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.rounded.Dns
+import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,11 @@ fun FameScreen(onBack: () -> Unit) {
                 eyebrow = "The people who helped",
                 onBack = onBack,
                 actions = {
+                    com.packageme.installer.ui.pebble.PebbleRoundButton(
+                        icon = Icons.Rounded.Sync,
+                        description = "Sync",
+                        onClick = { com.packageme.installer.ui.SyncClient.start() },
+                    )
                     com.packageme.installer.ui.pebble.PebbleRoundButton(
                         icon = Icons.Rounded.Dns,
                         description = "Servers",
