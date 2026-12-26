@@ -38,12 +38,14 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
+      # The runner already has the Android SDK (ANDROID_HOME); only the platform and
+      # build-tools the app compiles against are missing. setup-android@v3 is not used:
+      # it runs `sdkmanager tools`, which no longer exists in cmdline-tools 16.
       # The app compiles against Android 37.2 (compileSdk) with build-tools 37.
       - name: Install Android platform and build-tools
-        run: sdkmanager "platforms;android-37.2" "build-tools;37.0.0"
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-37.2" "build-tools;37.0.0"
 
       - name: Make gradlew executable
         run: chmod +x gradlew
