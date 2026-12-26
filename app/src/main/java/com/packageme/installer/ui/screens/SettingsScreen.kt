@@ -324,7 +324,7 @@ private fun LookTab(onFont: () -> Unit, onLang: () -> Unit) {
                     val on = PmPrefs.accent == hex
                     Box(
                         Modifier
-                            .size(44.dp)
+                            .size(38.dp)
                             .clip(CircleShape)
                             .background(c)
                             .clickable { PmPrefs.updateAccent(hex) },
@@ -417,7 +417,6 @@ private fun LookTab(onFont: () -> Unit, onLang: () -> Unit) {
 
 @Composable
 private fun NetTab(onUpdates: () -> Unit, onVt: () -> Unit) {
-    val context = LocalContext.current
     PebbleGroup(header = "Uninstalling") {
         PebbleToggleRow(
             icon = Icons.Rounded.DeleteOutline,
@@ -443,23 +442,6 @@ private fun NetTab(onUpdates: () -> Unit, onVt: () -> Unit) {
             subtitle = "Needed to install from a link",
             checked = PmPrefs.netAllowed,
             onCheckedChange = { PmPrefs.updateNetAllowed(it) },
-        )
-        PebbleDivider(startInset = PebbleDim.cardPad)
-        PebbleNavRow(
-            title = "Notifications",
-            subtitle = "Install progress and results — open the system settings",
-            icon = Icons.Rounded.Info,
-            chevron = true,
-            onClick = {
-                try {
-                    context.startActivity(
-                        android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName),
-                    )
-                } catch (t: Throwable) {
-                    Pm.toast("Could not open the notification settings")
-                }
-            },
         )
         PebbleDivider(startInset = PebbleDim.cardPad)
         PebbleNavRow(

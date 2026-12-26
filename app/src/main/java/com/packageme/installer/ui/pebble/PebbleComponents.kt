@@ -88,7 +88,7 @@ object PebbleDim {
     val panel = 22.dp
     val tile = 18.dp
     val pill = 50.dp
-    val gutter = 12.dp
+    val gutter = 20.dp
     val cardPad = 18.dp
     val rowGap = 10.dp
     val groupGap = 14.dp
@@ -144,7 +144,7 @@ fun PebbleTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 12.dp),
+            .padding(start = PebbleDim.gutter, end = PebbleDim.gutter, top = 10.dp, bottom = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
@@ -193,8 +193,8 @@ fun PebbleRoundButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     filled: Boolean = false,
-    size: Dp = 40.dp,
-    iconSize: Dp = 24.dp,
+    size: Dp = 48.dp,
+    iconSize: Dp = 22.dp,
 ) {
     val pal = pebble
     val bg by animateColorAsState(if (filled) pal.accent else pal.card, tween(180), label = "roundBg")
@@ -331,22 +331,22 @@ fun PebbleSegmented(
     val pal = pebble
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(PebbleDim.pill))
             .background(pal.seg)
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         options.forEachIndexed { index, label ->
             val on = index == selected
-            val bg by animateColorAsState(if (on) pal.card else Color.Transparent, tween(220), label = "segBg")
-            val fg by animateColorAsState(if (on) pal.accent else pal.muted, tween(220), label = "segFg")
+            val bg by animateColorAsState(if (on) pal.accent else Color.Transparent, tween(220), label = "segBg")
+            val fg by animateColorAsState(if (on) pal.onAccent else pal.muted, tween(220), label = "segFg")
             Box(
                 modifier = Modifier
                     .then(if (even) Modifier.weight(1f) else Modifier)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(PebbleDim.pill))
                     .background(bg)
                     .clickable { onSelect(index) }
-                    .padding(horizontal = if (even) 10.dp else 14.dp, vertical = 11.dp),
+                    .padding(horizontal = if (even) 10.dp else 16.dp, vertical = 9.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -377,15 +377,15 @@ fun PebblePill(
     Row(
         modifier = modifier
             .pebblePress(interaction)
-            .clip(RoundedCornerShape(13.dp))
+            .clip(RoundedCornerShape(PebbleDim.pill))
             .background(bg)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 5.dp),
+            .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
-        if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(14.dp))
-        Text(Strings.t(text), style = PebbleType.pill, color = fg, maxLines = 1)
+        if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(16.dp))
+        Text(text, style = PebbleType.pill, color = fg, maxLines = 1)
     }
 }
 
@@ -581,56 +581,22 @@ fun PebblePrimaryButton(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .height(60.dp)
             .pebblePress(interaction)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(PebbleDim.pill))
             .background(if (enabled) pal.accent else pal.hair)
             .clickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
         if (icon != null) {
-            Icon(icon, null, tint = if (enabled) pal.onAccent else pal.muted, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
+            Icon(icon, null, tint = if (enabled) pal.onAccent else pal.muted, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(9.dp))
         }
         Text(
             text = Strings.t(text),
-            style = PebbleType.pill.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+            style = PebbleType.pill.copy(fontSize = 17.sp),
             color = if (enabled) pal.onAccent else pal.muted,
-            maxLines = 1,
-        )
-    }
-}
-
-/** The ghost button: the segmented tone with a hairline, the old `.btn.ghost`. */
-@Composable
-fun PebbleGhostButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    icon: ImageVector? = null,
-) {
-    val pal = pebble
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(pal.seg)
-            .border(1.dp, pal.hair, RoundedCornerShape(24.dp))
-            .clickable(enabled = enabled, onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        if (icon != null) {
-            Icon(icon, null, tint = pal.ink, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-        }
-        Text(
-            text = Strings.t(text),
-            style = PebbleType.pill.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
-            color = pal.ink,
             maxLines = 1,
         )
     }
@@ -657,10 +623,10 @@ fun PebbleSearchField(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(54.dp)
-            .clip(RoundedCornerShape(26.dp))
-            .background(pal.card)
-            .padding(horizontal = 18.dp),
+            .height(48.dp)
+            .clip(RoundedCornerShape(PebbleDim.pill))
+            .background(pal.chip)
+            .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) {
@@ -672,7 +638,7 @@ fun PebbleSearchField(
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (value.isEmpty()) {
-                Text(Strings.t(placeholder), style = PebbleType.row.copy(fontWeight = FontWeight.Normal), color = pal.muted)
+                Text(Strings.t(placeholder), style = PebbleType.body.copy(fontSize = PebbleType.row.fontSize), color = pal.muted)
             }
             BasicTextField(
                 value = value,
@@ -751,7 +717,7 @@ fun PebbleEmpty(
     Column(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 36.dp),
+            .padding(horizontal = 28.dp, vertical = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (icon != null) {
@@ -818,11 +784,11 @@ fun PebbleSheetHeader(
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 14.dp),
+                .padding(start = PebbleDim.gutter, end = PebbleDim.gutter, bottom = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(Strings.t(title), style = PebbleType.row.copy(fontWeight = FontWeight.Bold), color = pal.ink)
+                Text(Strings.t(title), style = PebbleType.sheetTitle, color = pal.ink)
                 if (subtitle != null) {
                     Text(Strings.t(subtitle), style = PebbleType.body, color = pal.muted)
                 }

@@ -45,9 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.packageme.installer.ui.InstallerFlow
 import com.packageme.installer.ui.Profiles
 import com.packageme.installer.ui.decodeDataUrl
@@ -65,7 +63,6 @@ import com.packageme.installer.ui.pebble.PebblePill
 import com.packageme.installer.ui.pebble.PebblePrimaryButton
 import com.packageme.installer.ui.pebble.PebbleRoundButton
 import com.packageme.installer.ui.pebble.PebbleSearchField
-import com.packageme.installer.ui.pebble.PebbleGhostButton
 import com.packageme.installer.ui.pebble.PebbleSheet
 import com.packageme.installer.ui.pebble.PebbleSwitch
 import com.packageme.installer.ui.pebble.PebbleTone
@@ -166,16 +163,18 @@ fun HomeScreen(
                             onClick = { picker.launch(arrayOf("*/*")) },
                         )
                         Spacer(Modifier.height(10.dp))
-                        PebbleGhostButton(
+                        PebblePill(
                             text = "Flash modules",
                             icon = Icons.Rounded.Extension,
                             onClick = { modulePicker.launch(arrayOf("*/*")) },
+                            modifier = Modifier.fillMaxWidth(),
                         )
                         Spacer(Modifier.height(10.dp))
-                        PebbleGhostButton(
+                        PebblePill(
                             text = "Install from link",
                             icon = Icons.Rounded.Link,
                             onClick = { showLink = true },
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 }
@@ -286,10 +285,6 @@ fun HomeScreen(
 
     if (InstallerFlow.activeId != null) {
         ProgressSheet()
-    }
-
-    if (InstallerFlow.dlActive) {
-        DownloadSheet()
     }
 
     InstallerFlow.result?.let { r ->
@@ -545,29 +540,19 @@ private fun GroupCard(g: JSONObject) {
     }
 }
 
-/** The progress panel, as the web UI drew it: a 96 ring around the icon, a 6px bar and a live percent. */
+/** The progress panel: the app icon in a ring, the name, the bar and the stage. */
 @Composable
 fun ProgressSheet() {
     val g = InstallerFlow.currentGroup
     val label = g?.optString("label")?.ifEmpty { null } ?: g?.optString("pkg") ?: "Installing"
     val version = g?.optString("versionName") ?: ""
     val icon = remember(label) { decodeDataUrl(g?.optString("icon") ?: "") }
-    // The web UI walked the shown value toward the reported one and never let it go back;
-    // the same here, so the bar reads as continuous progress instead of jumping.
-    var shown by remember { mutableStateOf(0) }
-    val target = InstallerFlow.pct.coerceIn(0, 100)
-    if (target > shown) shown = target
-    val animated by androidx.compose.animation.core.animateFloatAsState(
-        shown.toFloat(),
-        androidx.compose.animation.core.tween(220),
-        label = "pct",
-    )
-    val pct = animated.toInt()
+    val pct = InstallerFlow.pct
 
-    PebbleSheet(onDismiss = { }, accent = iconTint(icon)) {
+    PebbleSheet(onDismiss = { }, accent = iconTint(icon), title = label, subtitle = if (version.isNotEmpty()) "Installing $version" else null) {
         Column(
             Modifier
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = PebbleDim.gutter)
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -576,82 +561,31 @@ fun ProgressSheet() {
                     progress = { (pct.coerceIn(0, 100)) / 100f },
                     modifier = Modifier.size(96.dp),
                     color = pebble.accent,
-                    trackColor = pebble.seg,
-                    strokeWidth = 4.dp,
+                    trackColor = pebble.hair,
+                    strokeWidth = 6.dp,
                 )
                 Box(
                     Modifier
-                        .size(80.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(pebble.card),
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(pebble.panel),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (icon != null) {
-                        androidx.compose.foundation.Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(52.dp))
+                        androidx.compose.foundation.Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(64.dp))
                     } else {
-                        Icon(Icons.Rounded.Android, null, tint = pebble.muted, modifier = Modifier.size(28.dp))
+                        Icon(Icons.Rounded.Android, null, tint = pebble.muted, modifier = Modifier.size(30.dp))
                     }
                 }
             }
             Spacer(Modifier.height(14.dp))
-            Text(label, style = PebbleType.row.copy(fontSize = 17.sp), color = pebble.ink, maxLines = 1)
-            if (version.isNotEmpty()) {
-                Text("Installing $version", style = PebbleType.caption, color = pebble.muted)
-            }
-            Spacer(Modifier.height(16.dp))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                androidx.compose.material3.LinearProgressIndicator(
-                    progress = { (pct.coerceIn(0, 100)) / 100f },
-                    modifier = Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(50)),
-                    color = pebble.accent,
-                    trackColor = pebble.seg,
-                )
-                Spacer(Modifier.width(10.dp))
-                Text("$pct%", style = PebbleType.label.copy(fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold), color = pebble.ink)
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(
-                    InstallerFlow.progressMsg.ifEmpty { InstallerFlow.stage.ifEmpty { "Installing" } },
-                    style = PebbleType.caption.copy(fontSize = 12.sp),
-                    color = pebble.muted,
-                    maxLines = 1,
-                )
-            }
-        }
-    }
-}
-
-/** The old "Downloading…" sheet: a bar, done / total, and a Cancel button. */
-@Composable
-fun DownloadSheet() {
-    PebbleSheet(onDismiss = { }) {
-        Column(
-            Modifier
-                .padding(horizontal = 16.dp)
-                .fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text("Downloading…", style = PebbleType.row.copy(fontSize = 17.sp), color = pebble.ink)
-            Spacer(Modifier.height(14.dp))
-            androidx.compose.material3.LinearProgressIndicator(
-                progress = { (InstallerFlow.dlPct.coerceIn(0, 100)) / 100f },
-                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)),
-                color = pebble.accent,
-                trackColor = pebble.seg,
-            )
-            Spacer(Modifier.height(8.dp))
+            Text("$pct%", style = PebbleType.number, color = pebble.ink)
+            Spacer(Modifier.height(6.dp))
             Text(
-                if (InstallerFlow.dlTotal > 0) {
-                    "${fmtSize(InstallerFlow.dlDone)} / ${fmtSize(InstallerFlow.dlTotal)}"
-                } else {
-                    fmtSize(InstallerFlow.dlDone)
-                },
-                style = PebbleType.caption,
+                InstallerFlow.progressMsg.ifEmpty { InstallerFlow.stage.ifEmpty { "Installing" } },
+                style = PebbleType.body,
                 color = pebble.muted,
             )
-            Spacer(Modifier.height(14.dp))
-            PebbleGhostButton(text = "Cancel", onClick = { InstallerFlow.cancelDownload() })
         }
     }
 }

@@ -12,7 +12,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import com.packageme.installer.ui.screens.DownloadSheet
 import com.packageme.installer.ui.screens.InstallSheet
 import com.packageme.installer.ui.screens.ProgressSheet
 import com.packageme.installer.ui.screens.ResultSheet
@@ -39,7 +38,7 @@ fun PmOverlay(onClose: () -> Unit) {
 
     PackageMeTheme(dark = dark, pitchBlack = pitch, accent = accent, font = PmPrefs.font) {
         var appeared by remember { mutableStateOf(false) }
-        val showing = InstallerFlow.sheetOpen || InstallerFlow.activeId != null || InstallerFlow.result != null || InstallerFlow.dlActive
+        val showing = InstallerFlow.sheetOpen || InstallerFlow.activeId != null || InstallerFlow.result != null
         if (showing) appeared = true
 
         LaunchedEffect(showing, appeared) {
@@ -52,9 +51,6 @@ fun PmOverlay(onClose: () -> Unit) {
             }
             if (InstallerFlow.activeId != null) {
                 ProgressSheet()
-            }
-            if (InstallerFlow.dlActive) {
-                DownloadSheet()
             }
             InstallerFlow.result?.let { r ->
                 ResultSheet(r) { InstallerFlow.result = null }

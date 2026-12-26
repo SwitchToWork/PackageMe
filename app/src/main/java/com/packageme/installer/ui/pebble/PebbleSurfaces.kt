@@ -89,7 +89,7 @@ private fun PebbleSheetBody(
         containerColor = pal.card,
         contentColor = pal.ink,
         tonalElevation = 0.dp,
-        shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
+        shape = RoundedCornerShape(topStart = PebbleDim.card, topEnd = PebbleDim.card),
         dragHandle = {
             Box(
                 Modifier
