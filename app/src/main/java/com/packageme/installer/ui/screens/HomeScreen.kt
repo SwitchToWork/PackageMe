@@ -3,6 +3,7 @@ package com.packageme.installer.ui.screens
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,15 +13,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Android
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.InstallMobile
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Icon
@@ -32,9 +42,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.packageme.installer.ui.InstallerFlow
+import com.packageme.installer.ui.Profiles
+import com.packageme.installer.ui.decodeDataUrl
 import com.packageme.installer.ui.Pm
 import com.packageme.installer.ui.PmPrefs
 import com.packageme.installer.ui.fmtSize
@@ -49,7 +62,9 @@ import com.packageme.installer.ui.pebble.PebblePrimaryButton
 import com.packageme.installer.ui.pebble.PebbleRoundButton
 import com.packageme.installer.ui.pebble.PebbleSearchField
 import com.packageme.installer.ui.pebble.PebbleSheet
+import com.packageme.installer.ui.pebble.PebbleSwitch
 import com.packageme.installer.ui.pebble.PebbleTone
+import com.packageme.installer.ui.pebble.PebbleToggleRow
 import com.packageme.installer.ui.pebble.PebbleTopBar
 import com.packageme.installer.ui.theme.PebbleType
 import com.packageme.installer.ui.theme.pebble
@@ -256,103 +271,339 @@ private fun InstallSheet() {
     val groups = InstallerFlow.groups
     val error = InstallerFlow.error
 
-    PebbleSheet(onDismiss = { InstallerFlow.dismissSheet() }, title = "Install", subtitle = if (error != null) "Nothing to install" else "${groups.size} package(s) found") {
-        Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
+    PebbleSheet(
+        onDismiss = { InstallerFlow.dismissSheet() },
+        title = if (groups.size > 1) "Install · ${groups.size} packages" else "Install",
+        subtitle = when {
+            error != null -> "Nothing to install"
+            groups.size > 1 -> "${groups.size} packages found"
+            else -> null
+        },
+    ) {
+        Column(
+            Modifier
+                .padding(horizontal = PebbleDim.gutter)
+                .verticalScroll(rememberScrollState()),
+        ) {
             if (error != null) {
                 Text(error, style = PebbleType.body, color = pebble.danger)
             }
             groups.forEach { g ->
                 GroupCard(g)
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
             }
         }
     }
 }
 
+/** One package in the install sheet: icon, name, chips, splits, options and the Install button. */
 @Composable
 private fun GroupCard(g: JSONObject) {
     val context = LocalContext.current
-    var selected by remember(g.optString("pkg")) {
+    val pkg = g.optString("pkg")
+    val label = g.optString("label").ifEmpty { pkg }
+    val icon = remember(pkg) { decodeDataUrl(g.optString("icon")) }
+    val apks = g.optJSONArray("apks") ?: org.json.JSONArray()
+
+    var selected by remember(pkg) {
         val set = mutableSetOf<String>()
-        val apks = g.optJSONArray("apks") ?: org.json.JSONArray()
         for (i in 0 until apks.length()) {
             val a = apks.getJSONObject(i)
             if (a.optBoolean("sel")) set.add(a.optString("path"))
         }
         mutableStateOf(set)
     }
+    var clone by remember(pkg) { mutableStateOf(false) }
+    var replace by remember(pkg) { mutableStateOf(Profiles.active().replace) }
+    var downgrade by remember(pkg) { mutableStateOf(Profiles.active().downgrade) }
+    var grantAll by remember(pkg) { mutableStateOf(Profiles.active().grantAll) }
+    var testOnly by remember(pkg) { mutableStateOf(Profiles.active().testOnly) }
+    var bypassTarget by remember(pkg) { mutableStateOf(Profiles.active().bypassTarget) }
+
+    val installed = g.optJSONObject("installed")
+    val kind = g.optString("kind", "install")
+    val perms = g.optJSONArray("perms")?.length() ?: 0
 
     PebbleCard {
         Column(Modifier.padding(PebbleDim.cardPad)) {
-            Text(g.optString("label", g.optString("pkg")), style = PebbleType.row, color = pebble.ink)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(56.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(pebble.panel),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (icon != null) {
+                        androidx.compose.foundation.Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(56.dp))
+                    } else {
+                        Icon(Icons.Rounded.Android, null, tint = pebble.muted, modifier = Modifier.size(28.dp))
+                    }
+                }
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(label, style = PebbleType.row, color = pebble.ink, maxLines = 1)
+                    Text(pkg, style = PebbleType.caption, color = pebble.muted, maxLines = 1)
+                    val v = buildString {
+                        if (g.optString("versionName").isNotEmpty()) append(g.optString("versionName"))
+                        if (g.optInt("versionCode") > 0) append(" (${g.optInt("versionCode")})")
+                        if (installed != null && installed.optString("versionName").isNotEmpty()) {
+                            append(" · installed ").append(installed.optString("versionName"))
+                        }
+                    }
+                    if (v.isNotEmpty()) Text(v, style = PebbleType.caption, color = pebble.muted, maxLines = 1)
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                PebbleBadge(
+                    text = when (kind) {
+                        "update" -> "Update"
+                        "downgrade" -> "Downgrade"
+                        "reinstall" -> "Reinstall"
+                        else -> "Install"
+                    },
+                    tone = if (kind == "install") PebbleTone.Accent else PebbleTone.Ok,
+                )
+                PebbleBadge(text = fmtSize(g.optLong("size")), tone = PebbleTone.Quiet)
+                if (apks.length() > 1) {
+                    PebbleBadge(text = "${selected.size}/${apks.length()} APKs", tone = PebbleTone.Quiet)
+                }
+                PebbleBadge(text = "via ${PmPrefs.mode.replaceFirstChar { it.uppercase() }}", tone = PebbleTone.Quiet)
+            }
+
+            if (g.optInt("minSdk") > 0 || g.optInt("targetSdk") > 0) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "API ${g.optInt("minSdk")}+ · Target ${g.optInt("targetSdk")} · $perms permission(s)",
+                    style = PebbleType.caption,
+                    color = pebble.muted,
+                )
+            }
+
+            if (apks.length() > 1) {
+                Spacer(Modifier.height(12.dp))
+                Text("Splits", style = PebbleType.label, color = pebble.muted)
+                for (i in 0 until apks.length()) {
+                    val a = apks.getJSONObject(i)
+                    val path = a.optString("path")
+                    val on = selected.contains(path)
+                    val split = a.optBoolean("split")
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(a.optString("name"), style = PebbleType.body, color = pebble.ink, maxLines = 1)
+                            Text(
+                                fmtSize(a.optLong("size")) + if (a.optString("reason").isNotEmpty()) " · " + a.optString("reason") else "",
+                                style = PebbleType.caption,
+                                color = pebble.muted,
+                            )
+                            if (PmPrefs.showPath) {
+                                Text(path, style = PebbleType.caption, color = pebble.muted, maxLines = 2)
+                            }
+                        }
+                        PebbleSwitch(
+                            checked = on,
+                            enabled = split,
+                            onCheckedChange = { want ->
+                                val next = selected.toMutableSet()
+                                if (want) next.add(path) else next.remove(path)
+                                selected = next
+                            },
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+            Text("Install options", style = PebbleType.label, color = pebble.muted)
+
+            PebbleToggleRow(
+                icon = Icons.Rounded.ContentCopy,
+                title = "Install as a clone",
+                subtitle = "A second copy that runs next to the installed app",
+                checked = clone,
+                onCheckedChange = { clone = it },
+            )
+            PebbleToggleRow(
+                icon = Icons.Rounded.InstallMobile,
+                title = "Replace existing",
+                subtitle = "Update the app if it is already installed",
+                checked = replace,
+                onCheckedChange = { replace = it },
+            )
+            PebbleToggleRow(
+                icon = Icons.Rounded.Info,
+                title = "Allow downgrade",
+                subtitle = "Install an older version over a newer one",
+                checked = downgrade,
+                onCheckedChange = { downgrade = it },
+            )
+            PebbleToggleRow(
+                icon = Icons.Rounded.Security,
+                title = "Grant all permissions",
+                subtitle = "Approve every requested permission",
+                checked = grantAll,
+                onCheckedChange = { grantAll = it },
+            )
+            PebbleToggleRow(
+                icon = Icons.Rounded.Bolt,
+                title = "Allow test-only builds",
+                subtitle = "Needed for apps built from an IDE",
+                checked = testOnly,
+                onCheckedChange = { testOnly = it },
+            )
+            PebbleToggleRow(
+                icon = Icons.Rounded.Info,
+                title = "Bypass low target SDK block",
+                subtitle = "For apps built for very old Android (14+)",
+                checked = bypassTarget,
+                onCheckedChange = { bypassTarget = it },
+            )
+
+            Spacer(Modifier.height(14.dp))
+            PebblePrimaryButton(
+                text = "Install",
+                icon = Icons.Rounded.InstallMobile,
+                enabled = selected.isNotEmpty(),
+                onClick = {
+                    InstallerFlow.install(
+                        context = context,
+                        group = g,
+                        selectedPaths = selected.toList(),
+                        clone = clone,
+                        over = JSONObject()
+                            .put("replace", replace)
+                            .put("downgrade", downgrade)
+                            .put("grantAll", grantAll)
+                            .put("testOnly", testOnly)
+                            .put("bypassTarget", bypassTarget),
+                    )
+                },
+            )
+        }
+    }
+}
+
+/** The progress panel: the app icon in a ring, the name, the bar and the stage. */
+@Composable
+private fun ProgressSheet() {
+    val g = InstallerFlow.currentGroup
+    val label = g?.optString("label")?.ifEmpty { null } ?: g?.optString("pkg") ?: "Installing"
+    val version = g?.optString("versionName") ?: ""
+    val icon = remember(label) { decodeDataUrl(g?.optString("icon") ?: "") }
+    val pct = InstallerFlow.pct
+
+    PebbleSheet(onDismiss = { }, title = label, subtitle = if (version.isNotEmpty()) "Installing $version" else null) {
+        Column(
+            Modifier
+                .padding(horizontal = PebbleDim.gutter)
+                .fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                androidx.compose.material3.CircularProgressIndicator(
+                    progress = { (pct.coerceIn(0, 100)) / 100f },
+                    modifier = Modifier.size(96.dp),
+                    color = pebble.accent,
+                    trackColor = pebble.hair,
+                    strokeWidth = 6.dp,
+                )
+                Box(
+                    Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(pebble.panel),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (icon != null) {
+                        androidx.compose.foundation.Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(64.dp))
+                    } else {
+                        Icon(Icons.Rounded.Android, null, tint = pebble.muted, modifier = Modifier.size(30.dp))
+                    }
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Text("$pct%", style = PebbleType.number, color = pebble.ink)
+            Spacer(Modifier.height(6.dp))
             Text(
-                "v${g.optString("versionName")} (${g.optInt("versionCode")}) · ${fmtSize(g.optLong("size"))}",
+                InstallerFlow.progressMsg.ifEmpty { InstallerFlow.stage.ifEmpty { "Installing" } },
                 style = PebbleType.body,
                 color = pebble.muted,
             )
-            Spacer(Modifier.height(8.dp))
-            val apks = g.optJSONArray("apks") ?: org.json.JSONArray()
-            for (i in 0 until apks.length()) {
-                val a = apks.getJSONObject(i)
-                val path = a.optString("path")
-                val on = selected.contains(path)
-                PebblePill(
-                    text = (if (on) "✓ " else "") + a.optString("name") + " · " + fmtSize(a.optLong("size")),
-                    selected = on,
-                    onClick = {
-                        val next = selected.toMutableSet()
-                        if (on) next.remove(path) else next.add(path)
-                        selected = next
-                    },
-                )
-                Spacer(Modifier.height(6.dp))
-            }
-            Spacer(Modifier.height(4.dp))
-            PebblePrimaryButton(
-                text = "Install",
-                enabled = selected.isNotEmpty(),
-                onClick = { InstallerFlow.install(context, g, selected.toList()) },
-            )
         }
     }
 }
 
-@Composable
-private fun ProgressSheet() {
-    PebbleSheet(onDismiss = { }, title = "Installing", subtitle = InstallerFlow.progressMsg.ifEmpty { InstallerFlow.stage }) {
-        Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
-            Text("${InstallerFlow.pct}%", style = PebbleType.number, color = pebble.ink)
-            Spacer(Modifier.height(6.dp))
-            com.packageme.installer.ui.pebble.PebbleSkeleton(
-                modifier = Modifier.fillMaxWidth(),
-                height = 10.dp,
-                radius = 10.dp,
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(InstallerFlow.progressMsg, style = PebbleType.body, color = pebble.muted)
-        }
-    }
-}
-
+/** The result panel: a big tick or cross, the app, and what to do next. */
 @Composable
 private fun ResultSheet(r: JSONObject, onDismiss: () -> Unit) {
+    val context = LocalContext.current
     val ok = r.optBoolean("ok")
-    PebbleSheet(onDismiss = onDismiss, title = if (ok) "Installed" else "Not installed") {
-        Column(Modifier.padding(horizontal = PebbleDim.gutter), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.Error,
-                null,
-                tint = if (ok) pebble.ok else pebble.danger,
-                modifier = Modifier.padding(10.dp),
-            )
-            Text(r.optString("label", r.optString("pkg")), style = PebbleType.row, color = pebble.ink)
+    val label = r.optString("label").ifEmpty { r.optString("pkg") }
+    val icon = remember(label) { decodeDataUrl(r.optString("icon")) }
+    val clone = r.optString("clone")
+    val g = InstallerFlow.currentGroup
+
+    PebbleSheet(onDismiss = onDismiss, title = if (ok) "$label installed" else "Installation failed", subtitle = if (ok) r.optString("versionName") else null) {
+        Column(
+            Modifier
+                .padding(horizontal = PebbleDim.gutter)
+                .fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                Modifier
+                    .size(72.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(if (ok) pebble.soft else pebble.danger.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (ok && icon != null) {
+                    androidx.compose.foundation.Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(48.dp))
+                } else {
+                    Icon(
+                        if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.Error,
+                        null,
+                        tint = if (ok) pebble.ok else pebble.danger,
+                        modifier = Modifier.size(36.dp),
+                    )
+                }
+            }
+            Spacer(Modifier.height(12.dp))
             Text(
                 if (ok) "Installed with ${r.optString("method").ifEmpty { "PackageMe" }}" else (r.optString("msg").ifEmpty { r.optString("code") }),
                 style = PebbleType.body,
                 color = pebble.muted,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
-            Spacer(Modifier.height(14.dp))
-            PebblePrimaryButton(text = "Done", onClick = onDismiss)
+            if (clone.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                PebbleBadge(text = clone, tone = PebbleTone.Accent)
+                Text("Installed beside ${g?.optString("pkg") ?: ""} as a separate app.", style = PebbleType.caption, color = pebble.muted)
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (ok) {
+                    PebblePill(
+                        text = "Open",
+                        icon = Icons.Rounded.OpenInNew,
+                        onClick = {
+                            val ctx = context
+                            ctx.packageManager.getLaunchIntentForPackage(r.optString("pkg"))?.let { ctx.startActivity(it) }
+                            onDismiss()
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                PebblePill(text = "Done", onClick = onDismiss, modifier = Modifier.weight(1f))
+            }
         }
     }
 }

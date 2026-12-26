@@ -203,6 +203,19 @@ fun loadAppIcon(context: Context, pkg: String): ImageBitmap? {
 
 fun Bitmap.asIcon(): ImageBitmap = asImageBitmap()
 
+/** Decodes a "data:image/png;base64,…" icon string (what Pkg.iconData produces) into an ImageBitmap. */
+fun decodeDataUrl(s: String?): ImageBitmap? {
+    if (s.isNullOrEmpty()) return null
+    return try {
+        val comma = s.indexOf(',')
+        val b64 = if (comma >= 0) s.substring(comma + 1) else s
+        val bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
+        android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+    } catch (t: Throwable) {
+        null
+    }
+}
+
 // -------------------------------------------------------------------- formatting
 
 fun fmtSize(b: Long): String {

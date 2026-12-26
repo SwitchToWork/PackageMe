@@ -51,6 +51,9 @@ object InstallerFlow {
 
     var result by mutableStateOf<JSONObject?>(null)
 
+    /** The group being installed, so the progress and result panels can show its icon and name. */
+    var currentGroup by mutableStateOf<JSONObject?>(null)
+
     fun dismissSheet() {
         sheetOpen = false
         groups = emptyList()
@@ -107,7 +110,7 @@ object InstallerFlow {
     }
 
     /** Starts the install of one analysed group with the paths the user kept ticked. */
-    fun install(context: Context, group: JSONObject, selectedPaths: List<String>, clone: Boolean = false) {
+    fun install(context: Context, group: JSONObject, selectedPaths: List<String>, clone: Boolean = false, over: JSONObject? = null) {
         try {
             val id = "j" + System.currentTimeMillis().toString(36)
             val obbs = JSONArray()
@@ -118,16 +121,17 @@ object InstallerFlow {
             selectedPaths.forEach { files.put(it) }
 
             val prof = Profiles.active()
+            fun flag(key: String, dflt: Boolean): Boolean = over?.optBoolean(key, dflt) ?: dflt
             val opts =
                 JSONObject()
                     .put("mode", if (prof.mode != "inherit") prof.mode else PmPrefs.mode)
-                    .put("replace", prof.replace)
-                    .put("downgrade", prof.downgrade)
-                    .put("testOnly", prof.testOnly)
-                    .put("grantAll", prof.grantAll)
+                    .put("replace", flag("replace", prof.replace))
+                    .put("downgrade", flag("downgrade", prof.downgrade))
+                    .put("testOnly", flag("testOnly", prof.testOnly))
+                    .put("grantAll", flag("grantAll", prof.grantAll))
                     .put("allUsers", prof.allUsers)
                     .put("userId", prof.userId)
-                    .put("bypassTarget", prof.bypassTarget)
+                    .put("bypassTarget", flag("bypassTarget", prof.bypassTarget))
                     .put("installer", prof.installer)
                     .put("dexopt", prof.dexopt)
                     .put("deleteSource", prof.deleteSource)
@@ -151,6 +155,7 @@ object InstallerFlow {
                     .put("opts", opts)
 
             val parsed = Installer.parse(context, job)
+            currentGroup = group
             activeId = id
             stage = ""
             pct = 0
