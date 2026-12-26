@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.packageme.installer.ui.InstallerFlow
 import com.packageme.installer.ui.Profiles
 import com.packageme.installer.ui.decodeDataUrl
+import com.packageme.installer.ui.iconTint
 import com.packageme.installer.ui.Pm
 import com.packageme.installer.ui.PmPrefs
 import com.packageme.installer.ui.fmtSize
@@ -303,8 +304,13 @@ private fun InstallSheet() {
     val groups = InstallerFlow.groups
     val error = InstallerFlow.error
 
+    val tint = remember(groups) {
+        iconTint(groups.firstOrNull()?.let { decodeDataUrl(it.optString("icon")) })
+    }
+
     PebbleSheet(
         onDismiss = { InstallerFlow.dismissSheet() },
+        accent = tint,
         title = if (groups.size > 1) "Install · ${groups.size} packages" else "Install",
         subtitle = when {
             error != null -> "Nothing to install"
@@ -351,6 +357,8 @@ private fun GroupCard(g: JSONObject) {
     var grantAll by remember(pkg) { mutableStateOf(Profiles.active().grantAll) }
     var testOnly by remember(pkg) { mutableStateOf(Profiles.active().testOnly) }
     var bypassTarget by remember(pkg) { mutableStateOf(Profiles.active().bypassTarget) }
+    var showSplits by remember(pkg) { mutableStateOf(false) }
+    var showOptions by remember(pkg) { mutableStateOf(false) }
 
     val installed = g.optJSONObject("installed")
     val kind = g.optString("kind", "install")
@@ -416,46 +424,61 @@ private fun GroupCard(g: JSONObject) {
             }
 
             if (apks.length() > 1) {
-                Spacer(Modifier.height(12.dp))
-                Text("Splits", style = PebbleType.label, color = pebble.muted)
-                for (i in 0 until apks.length()) {
-                    val a = apks.getJSONObject(i)
-                    val path = a.optString("path")
-                    val on = selected.contains(path)
-                    val split = a.optBoolean("split")
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(a.optString("name"), style = PebbleType.body, color = pebble.ink, maxLines = 1)
-                            Text(
-                                fmtSize(a.optLong("size")) + if (a.optString("reason").isNotEmpty()) " · " + a.optString("reason") else "",
-                                style = PebbleType.caption,
-                                color = pebble.muted,
-                            )
-                            if (PmPrefs.showPath) {
-                                Text(path, style = PebbleType.caption, color = pebble.muted, maxLines = 2)
+                PebbleNavRow(
+                    title = "Splits",
+                    subtitle = "${selected.size} of ${apks.length()} selected",
+                    chevron = true,
+                    onClick = { showSplits = !showSplits },
+                )
+                if (showSplits) {
+                    for (i in 0 until apks.length()) {
+                        val a = apks.getJSONObject(i)
+                        val path = a.optString("path")
+                        val on = selected.contains(path)
+                        val split = a.optBoolean("split")
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(a.optString("name"), style = PebbleType.body, color = pebble.ink, maxLines = 1)
+                                Text(
+                                    fmtSize(a.optLong("size")) + if (a.optString("reason").isNotEmpty()) " · " + a.optString("reason") else "",
+                                    style = PebbleType.caption,
+                                    color = pebble.muted,
+                                )
+                                if (PmPrefs.showPath) {
+                                    Text(path, style = PebbleType.caption, color = pebble.muted, maxLines = 2)
+                                }
                             }
+                            PebbleSwitch(
+                                checked = on,
+                                enabled = split,
+                                onCheckedChange = { want ->
+                                    val next = selected.toMutableSet()
+                                    if (want) next.add(path) else next.remove(path)
+                                    selected = next
+                                },
+                            )
                         }
-                        PebbleSwitch(
-                            checked = on,
-                            enabled = split,
-                            onCheckedChange = { want ->
-                                val next = selected.toMutableSet()
-                                if (want) next.add(path) else next.remove(path)
-                                selected = next
-                            },
-                        )
                     }
                 }
             }
 
-            Spacer(Modifier.height(12.dp))
-            Text("Install options", style = PebbleType.label, color = pebble.muted)
-
+            PebbleNavRow(
+                title = "Install options",
+                subtitle = buildString {
+                    if (clone) append("clone · ")
+                    if (downgrade) append("downgrade · ")
+                    if (grantAll) append("grant all · ")
+                    append(if (replace) "replace existing" else "keep existing")
+                },
+                chevron = true,
+                onClick = { showOptions = !showOptions },
+            )
+            if (showOptions) {
             PebbleToggleRow(
                 icon = Icons.Rounded.ContentCopy,
                 title = "Install as a clone",
@@ -499,6 +522,7 @@ private fun GroupCard(g: JSONObject) {
                 onCheckedChange = { bypassTarget = it },
             )
 
+            }
             Spacer(Modifier.height(14.dp))
             PebblePrimaryButton(
                 text = "Install",
@@ -532,7 +556,7 @@ private fun ProgressSheet() {
     val icon = remember(label) { decodeDataUrl(g?.optString("icon") ?: "") }
     val pct = InstallerFlow.pct
 
-    PebbleSheet(onDismiss = { }, title = label, subtitle = if (version.isNotEmpty()) "Installing $version" else null) {
+    PebbleSheet(onDismiss = { }, accent = iconTint(icon), title = label, subtitle = if (version.isNotEmpty()) "Installing $version" else null) {
         Column(
             Modifier
                 .padding(horizontal = PebbleDim.gutter)
@@ -583,7 +607,7 @@ private fun ResultSheet(r: JSONObject, onDismiss: () -> Unit) {
     val clone = r.optString("clone")
     val g = InstallerFlow.currentGroup
 
-    PebbleSheet(onDismiss = onDismiss, title = if (ok) "$label installed" else "Installation failed", subtitle = if (ok) r.optString("versionName") else null) {
+    PebbleSheet(onDismiss = onDismiss, accent = iconTint(icon), title = if (ok) "$label installed" else "Installation failed", subtitle = if (ok) r.optString("versionName") else null) {
         Column(
             Modifier
                 .padding(horizontal = PebbleDim.gutter)

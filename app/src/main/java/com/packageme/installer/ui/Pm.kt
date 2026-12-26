@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.drawable.toBitmap
 import org.json.JSONArray
@@ -202,6 +203,52 @@ fun loadAppIcon(context: Context, pkg: String): ImageBitmap? {
 }
 
 fun Bitmap.asIcon(): ImageBitmap = asImageBitmap()
+
+/**
+ * The accent colour an app's icon carries — the web UI's "Colour from app icon".
+ *
+ * The same weighted average the web UI used: a pixel counts by how saturated it
+ * is and how far it is from the middle of the luminance range, so a coloured
+ * mark beats a white or grey background.
+ */
+fun iconTint(icon: ImageBitmap?): androidx.compose.ui.graphics.Color? {
+    if (icon == null) return null
+    return try {
+        val src = icon.asAndroidBitmap()
+        val small = android.graphics.Bitmap.createScaledBitmap(src, 32, 32, true)
+        var r = 0.0
+        var g = 0.0
+        var b = 0.0
+        var w = 0.0
+        for (y in 0 until 32) {
+            for (x in 0 until 32) {
+                val p = small.getPixel(x, y)
+                val a = android.graphics.Color.alpha(p)
+                if (a < 200) continue
+                val pr = android.graphics.Color.red(p)
+                val pg = android.graphics.Color.green(p)
+                val pb = android.graphics.Color.blue(p)
+                val mx = maxOf(pr, pg, pb)
+                val mn = minOf(pr, pg, pb)
+                val sat = if (mx > 0) (mx - mn).toDouble() / mx else 0.0
+                val lum = (mx + mn) / 510.0
+                val wt = sat * sat * (1 - Math.abs(lum - 0.5))
+                r += pr * wt
+                g += pg * wt
+                b += pb * wt
+                w += wt
+            }
+        }
+        if (w < 0.5) return null
+        androidx.compose.ui.graphics.Color(
+            (r / w).toInt().coerceIn(0, 255),
+            (g / w).toInt().coerceIn(0, 255),
+            (b / w).toInt().coerceIn(0, 255),
+        )
+    } catch (t: Throwable) {
+        null
+    }
+}
 
 /** Decodes a "data:image/png;base64,…" icon string (what Pkg.iconData produces) into an ImageBitmap. */
 fun decodeDataUrl(s: String?): ImageBitmap? {

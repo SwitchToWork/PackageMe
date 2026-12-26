@@ -39,6 +39,29 @@ fun PebbleSheet(
     title: String? = null,
     subtitle: String? = null,
     onClose: (() -> Unit)? = null,
+    accent: androidx.compose.ui.graphics.Color? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (accent != null) {
+        val base = pebble
+        com.packageme.installer.ui.theme.ProvidePebblePal(
+            com.packageme.installer.ui.theme.PebblePalette.tinted(base.dark, false, accent),
+        ) {
+            PebbleSheetBody(onDismiss, modifier, title, subtitle, onClose, content)
+        }
+        return
+    }
+    PebbleSheetBody(onDismiss, modifier, title, subtitle, onClose, content)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PebbleSheetBody(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    subtitle: String? = null,
+    onClose: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val pal = pebble
