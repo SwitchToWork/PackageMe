@@ -122,17 +122,6 @@ fun AboutScreen(onBack: () -> Unit) {
     }
 
     if (showLogin) {
-        FameAdminLogin(
-            onDone = { ok ->
-                showLogin = false
-                if (ok) {
-                    FameStore.setAdmin(context, true)
-                    Pm.toast("Admin access unlocked")
-                } else {
-                    Pm.toast("Wrong name or password")
-                }
-            },
-            onDismiss = { showLogin = false },
-        )
+        AdminLogin(Pm.hof) { showLogin = false }
     }
 }

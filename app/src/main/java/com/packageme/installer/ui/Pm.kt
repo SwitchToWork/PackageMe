@@ -68,6 +68,9 @@ object Pm {
     var auth by mutableStateOf(AuthState())
     var deviceInfo by mutableStateOf<JSONObject?>(null)
 
+    /** The Hall of Fame: the list lives on the public ntfy topic, cached on the device. */
+    lateinit var hof: HallOfFame
+
     /** One-shot messages: a toast is shown and the list is cleared. */
     val messages = mutableStateListOf<String>()
 
@@ -76,6 +79,7 @@ object Pm {
         PmPrefs.init(application)
         Strings.init(application)
         history = readHistory(application)
+        hof = HallOfFame(application)
         refreshAuth()
     }
 

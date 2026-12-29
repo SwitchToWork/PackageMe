@@ -25,6 +25,13 @@ object PmBootstrap {
         Pm.init(activity.application)
         Pm.refreshApps()
 
+        // The admin's phone republishes the Hall of Fame list when it is getting old:
+        // ntfy.sh forgets messages after about 12 hours, so the list is kept alive there.
+        try {
+            Pm.hof.keepAlive()
+        } catch (t: Throwable) {
+        }
+
         val sink =
             Bus.Sink { json ->
                 activity.runOnUiThread {
